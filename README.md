@@ -19,5 +19,19 @@ The page runs entirely in your browser:
 the IMPACTncd England model repository (`docs/user_docs/slides/exercises/`), where its tests are. Do not edit it here.
 Each commit names the model repository's commit it was built from.
 
-It includes [js-yaml](https://github.com/nodeca/js-yaml) 4.1.0 (MIT licence) and loads its fonts, Source Sans 3 and
-Source Code Pro, from Google Fonts.
+The page loads its fonts, Source Sans 3 and Source Code Pro, from Google Fonts.
+
+## Licence
+
+Copyright (c) 2026 Chris Kypridemos.
+
+The exercises and the page are licensed under the
+[Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+The full legal code is in [`LICENSE`](LICENSE). You may share and adapt them for any purpose, if you give appropriate
+credit, link to the licence and say whether you changed them. For example:
+
+> *IMPACTncd England training exercises*, Chris Kypridemos, <https://christk.github.io/impactncd-exercises/>, licensed
+> under CC BY 4.0.
+
+`index.html` bundles [js-yaml](https://github.com/nodeca/js-yaml) 4.1.0, copyright (C) 2011-2015 Vitaly Puzrin. It is
+under its own MIT licence, in [`LICENSE-js-yaml.txt`](LICENSE-js-yaml.txt), not CC BY 4.0.
