@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-11-29 21:03 from the sources at 866b823 (plus uncommitted changes, if any); edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-11-29 22:28 from the sources at 4f342c9 (plus uncommitted changes, if any); edit the sources, not this file -->
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>IMPACTncd Training Exercises</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -6780,6 +6780,9 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
     return { d, items, topics };
   });
   const ordered = decks.flatMap((k) => k.topics.flatMap((t) => t.items));
+  // a deck's next exercise: its first one not solved in this browser, else its first. The start page's Start / Continue
+  // buttons open it, and so does the address #deck-1, #deck-2 or #deck-3 (the decks' "Test yourself" slides link there).
+  const nextOf = (d) => { const k = decks.find((x) => x.d === d); return k ? (k.items.find((e) => prog(e.id).s !== 'solved') || k.items[0]) : undefined; };
   function renderMeters() {
     const m = $('#meters');
     m.innerHTML = '';
@@ -6882,7 +6885,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
       const nCode = items.filter((e) => e.type === 'code' || e.type === 'yaml').length;
       const c = h('div', { class: 'deckcard d' + d });
       c.innerHTML = '<h3>' + esc(DECKS[d].name) + '</h3><div class="what">' + esc(DECKS[d].what) + '</div><div class="small">' + items.length + ' exercises' + (nCode ? ', ' + nCode + ' to write' : '') + ' · ' + solved + ' solved</div>';
-      const first = items.find((e) => prog(e.id).s !== 'solved') || items[0];
+      const first = nextOf(d);
       if (first) c.appendChild(h('button', { class: 'btn primary', type: 'button', onclick: () => { location.hash = first.id; } }, solved ? 'Continue' : 'Start'));
       dk.appendChild(c);
     }
@@ -7270,7 +7273,15 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
 
   // ---- routing ------------------------------------------------------------------------------------------------------------------
   function route() {
-    const id = decodeURIComponent((location.hash || '').slice(1));
+    let id = decodeURIComponent((location.hash || '').slice(1));
+    // #deck-1 .. #deck-3: that deck's next exercise, whose address REPLACES the deck's in the history (no hashchange is fired,
+    // and Back leaves the page rather than returning to #deck-N, which would open the exercise again)
+    const dk = /^deck-([0-9]+)$/.exec(id);
+    const nx = dk ? nextOf(Number(dk[1])) : undefined;
+    if (nx) {
+      id = nx.id;
+      try { history.replaceState(history.state, '', '#' + encodeURIComponent(id)); } catch (e) { /* the exercise opens all the same */ }
+    }
     const ex = byId.get(id);
     renderMeters();
     renderList(ex ? ex.id : null);
