@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-11-27 22:29 from the sources at 6a158ff (plus uncommitted changes, if any); edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-11-29 21:03 from the sources at 866b823 (plus uncommitted changes, if any); edit the sources, not this file -->
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>IMPACTncd Training Exercises</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -218,6 +218,7 @@ pre.answer { background: var(--editor-bg); border: 1px solid var(--line); border
 .how div { background: var(--surface-2); border-radius: var(--radius); padding: 10px 12px; font-size: 0.93rem; }
 .how b { color: var(--heading); display: block; margin-bottom: 2px; }
 .themebtn { background: none; border: 1px solid rgba(255,255,255,0.35); color: var(--band-fg); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; font-size: 0.85rem; }
+.foot { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 24px; font-size: 0.85rem; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 
@@ -238,6 +239,7 @@ pre.answer { background: var(--editor-bg); border: 1px solid var(--line); border
   <nav class="list" id="list" aria-label="Exercises"></nav>
   <main id="main" tabindex="-1"></main>
 </div>
+<footer class="foot"><p>&#169; 2026 Chris Kypridemos. The exercises are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the page includes js-yaml 4.1.0 (MIT licence).</p></footer>
 <noscript><p style="padding:16px">This page needs JavaScript to check your answers.</p></noscript>
 <script>
 /* vendor/js-yaml-4.1.0.min.js (MIT, https://github.com/nodeca/js-yaml) */
@@ -6671,6 +6673,72 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
 })();
 </script>
 <script>
+/* src/paint.js */
+// docs/user_docs/slides/exercises/src/paint.js -- syntax colouring for R and YAML, shared by the exercises page (app.js) and the
+// answer key (key.js): ExPaint.paint(src, 'r' | 'yaml', marks) gives the HTML of `src`, every token in its class (t-kw, t-str,
+// t-num, t-com, t-fn, t-key) and each mark ([start, end, class]: an error's span) laid over them.
+(function (G) {
+  'use strict';
+  const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const R_KW = new Set(['if', 'else', 'for', 'while', 'repeat', 'function', 'return', 'next', 'break', 'TRUE', 'FALSE', 'NULL', 'NA', 'NA_integer_', 'NA_real_', 'NA_character_', 'Inf', 'NaN', 'in', 'invisible']);
+  const R_FN = new Set(['scenario_runif', 'xps_set', 'sugar_set', 'smok_quit', 'smok_cig_set', 'set_deprivation', 'prev_state', 'hook_alive', 'carry_prev', 'scale_prb', 'scale_rr'].concat(['which', 'length', 'pmax', 'pmin', 'round', 'c', 'setdiff', 'intersect', 'union', 'ifelse', 'fifelse', 'sum', 'any', 'all', 'is.na', 'set', 'update_scenario', 'clear_scenario', 'run', 'export_summaries']));
+  function tokensR(src) {
+    const out = [];
+    const re = /(#[^\n]*)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(`[^`]*`?)|(\b\d+\.?\d*(?:[eE][-+]?\d+)?L?\b|\.\d+(?:[eE][-+]?\d+)?)|([A-Za-z.][A-Za-z0-9._]*)(?=\s*\()|([A-Za-z.][A-Za-z0-9._]*)/g;
+    let m;
+    while ((m = re.exec(src))) {
+      const s = m.index, e = s + m[0].length;
+      if (m[1]) out.push([s, e, 't-com']);
+      else if (m[2]) out.push([s, e, 't-str']);
+      else if (m[3]) out.push([s, e, '']);
+      else if (m[4]) out.push([s, e, 't-num']);
+      else if (m[5]) out.push([s, e, R_KW.has(m[5]) ? 't-kw' : (R_FN.has(m[5]) ? 't-fn' : '')]);
+      else if (m[6]) out.push([s, e, R_KW.has(m[6]) ? 't-kw' : '']);
+    }
+    return out;
+  }
+  function tokensYaml(src) {
+    const out = [];
+    let off = 0;
+    for (const line of src.split('\n')) {
+      let inS = null, ci = -1;
+      for (let k = 0; k < line.length; k++) { const c = line[k]; if (inS) { if (c === inS) inS = null; } else if (c === '"' || c === "'") inS = c; else if (c === '#' && (k === 0 || /\s/.test(line[k - 1]))) { ci = k; break; } }
+      const body = ci >= 0 ? line.slice(0, ci) : line;
+      const km = /^(\s*-?\s*)((?:'[^']*'|"[^"]*"|[^:#'"\s][^:#]*?))(\s*:)(?=\s|$)/.exec(body);
+      let restAt = 0;
+      if (km) { out.push([off + km[1].length, off + km[1].length + km[2].length, 't-key']); restAt = km[0].length; }
+      const rest = body.slice(restAt);
+      const re = /("(?:[^"\\]|\\.)*"?|'[^']*'?)|(\b(?:yes|no|true|false|on|off|y|n|Yes|No|True|False|TRUE|FALSE|null|NULL)\b|~)|([-+]?\b\d[\d.,_eE+-]*\b)/g;
+      let m;
+      while ((m = re.exec(rest))) { const s = off + restAt + m.index; out.push([s, s + m[0].length, m[1] ? 't-str' : m[2] ? 't-kw' : 't-num']); }
+      if (ci >= 0) out.push([off + ci, off + line.length, 't-com']);
+      off += line.length + 1;
+    }
+    return out;
+  }
+  // HTML for `src` with token classes and marks ([s, e, cls] spans to underline)
+  function paint(src, lang, marks) {
+    const toks = lang === 'yaml' ? tokensYaml(src) : tokensR(src);
+    const cuts = new Set([0, src.length]);
+    for (const [s, e] of toks.concat(marks || [])) { cuts.add(Math.max(0, Math.min(src.length, s))); cuts.add(Math.max(0, Math.min(src.length, e))); }
+    const pts = [...cuts].sort((a, b) => a - b);
+    let html = '';
+    for (let k = 0; k < pts.length - 1; k++) {
+      const a = pts[k], b = pts[k + 1];
+      if (a === b) continue;
+      const cls = [];
+      for (const t of toks) if (t[0] <= a && t[1] >= b && t[2]) { cls.push(t[2]); break; }
+      for (const mk of marks || []) if (mk[0] <= a && mk[1] >= b) cls.push(mk[2]);
+      const seg = esc(src.slice(a, b));
+      html += cls.length ? '<span class="' + cls.join(' ') + '">' + seg + '</span>' : seg;
+    }
+    return html + '\n';
+  }
+
+  G.ExPaint = { paint, tokensR, tokensYaml };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
 /* src/app.js */
 // docs/user_docs/slides/exercises/src/app.js -- the exercises page: the list, one exercise at a time, the editors, the
 // feedback. Grading is in rcheck.js (code), dcheck.js (design files) and here (questions). Progress and unsent answers are
@@ -6747,61 +6815,8 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
     if (matchMedia('(max-width: 860px)').matches && currentId) nav.classList.add('collapsed');
   }
 
-  // ---- syntax colouring ------------------------------------------------------------------------------------------------------
-  const R_KW = new Set(['if', 'else', 'for', 'while', 'repeat', 'function', 'return', 'next', 'break', 'TRUE', 'FALSE', 'NULL', 'NA', 'NA_integer_', 'NA_real_', 'NA_character_', 'Inf', 'NaN', 'in', 'invisible']);
-  const R_FN = new Set(Object.keys((globalThis.RCheck && RCheck.HELPERS) || {}).concat(['which', 'length', 'pmax', 'pmin', 'round', 'c', 'setdiff', 'intersect', 'union', 'ifelse', 'fifelse', 'sum', 'any', 'all', 'is.na', 'set', 'update_scenario', 'clear_scenario', 'run', 'export_summaries']));
-  function tokensR(src) {
-    const out = [];
-    const re = /(#[^\n]*)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(`[^`]*`?)|(\b\d+\.?\d*(?:[eE][-+]?\d+)?L?\b|\.\d+(?:[eE][-+]?\d+)?)|([A-Za-z.][A-Za-z0-9._]*)(?=\s*\()|([A-Za-z.][A-Za-z0-9._]*)/g;
-    let m;
-    while ((m = re.exec(src))) {
-      const s = m.index, e = s + m[0].length;
-      if (m[1]) out.push([s, e, 't-com']);
-      else if (m[2]) out.push([s, e, 't-str']);
-      else if (m[3]) out.push([s, e, '']);
-      else if (m[4]) out.push([s, e, 't-num']);
-      else if (m[5]) out.push([s, e, R_KW.has(m[5]) ? 't-kw' : (R_FN.has(m[5]) ? 't-fn' : '')]);
-      else if (m[6]) out.push([s, e, R_KW.has(m[6]) ? 't-kw' : '']);
-    }
-    return out;
-  }
-  function tokensYaml(src) {
-    const out = [];
-    let off = 0;
-    for (const line of src.split('\n')) {
-      let inS = null, ci = -1;
-      for (let k = 0; k < line.length; k++) { const c = line[k]; if (inS) { if (c === inS) inS = null; } else if (c === '"' || c === "'") inS = c; else if (c === '#' && (k === 0 || /\s/.test(line[k - 1]))) { ci = k; break; } }
-      const body = ci >= 0 ? line.slice(0, ci) : line;
-      const km = /^(\s*-?\s*)((?:'[^']*'|"[^"]*"|[^:#'"\s][^:#]*?))(\s*:)(?=\s|$)/.exec(body);
-      let restAt = 0;
-      if (km) { out.push([off + km[1].length, off + km[1].length + km[2].length, 't-key']); restAt = km[0].length; }
-      const rest = body.slice(restAt);
-      const re = /("(?:[^"\\]|\\.)*"?|'[^']*'?)|(\b(?:yes|no|true|false|on|off|y|n|Yes|No|True|False|TRUE|FALSE|null|NULL)\b|~)|([-+]?\b\d[\d.,_eE+-]*\b)/g;
-      let m;
-      while ((m = re.exec(rest))) { const s = off + restAt + m.index; out.push([s, s + m[0].length, m[1] ? 't-str' : m[2] ? 't-kw' : 't-num']); }
-      if (ci >= 0) out.push([off + ci, off + line.length, 't-com']);
-      off += line.length + 1;
-    }
-    return out;
-  }
-  // HTML for `src` with token classes and marks ([s, e, cls] spans to underline)
-  function paint(src, lang, marks) {
-    const toks = lang === 'yaml' ? tokensYaml(src) : tokensR(src);
-    const cuts = new Set([0, src.length]);
-    for (const [s, e] of toks.concat(marks || [])) { cuts.add(Math.max(0, Math.min(src.length, s))); cuts.add(Math.max(0, Math.min(src.length, e))); }
-    const pts = [...cuts].sort((a, b) => a - b);
-    let html = '';
-    for (let k = 0; k < pts.length - 1; k++) {
-      const a = pts[k], b = pts[k + 1];
-      if (a === b) continue;
-      const cls = [];
-      for (const t of toks) if (t[0] <= a && t[1] >= b && t[2]) { cls.push(t[2]); break; }
-      for (const mk of marks || []) if (mk[0] <= a && mk[1] >= b) cls.push(mk[2]);
-      const seg = esc(src.slice(a, b));
-      html += cls.length ? '<span class="' + cls.join(' ') + '">' + seg + '</span>' : seg;
-    }
-    return html + '\n';
-  }
+  // ---- syntax colouring: src/paint.js ----------------------------------------------------------------------------------------
+  const paint = ExPaint.paint;
 
   // ---- the editor (a textarea over a coloured copy, with line numbers) ---------------------------------------------------
   function makeEditor(parent, opts) {
@@ -6901,10 +6916,20 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
     nav.appendChild(prev ? h('button', { class: 'btn', type: 'button', onclick: () => { location.hash = prev.id; } }, '&larr; ' + esc(prev.title)) : h('span'));
     nav.appendChild(next ? h('button', { class: 'btn', type: 'button', onclick: () => { location.hash = next.id; } }, esc(next.title) + ' &rarr;') : h('button', { class: 'btn', type: 'button', onclick: () => { location.hash = ''; } }, 'Back to the start'));
     main.appendChild(nav);
+    let revealBtn = null;
     const done = (ok) => {
       p.n++;
       if (ok) p.s = 'solved'; else if (p.s !== 'solved') p.s = 'tried';
       save(); renderMeters(); renderList(ex.id);
+      if (revealBtn && !ok && p.n >= 2) revealBtn.hidden = false;
+      if (revealBtn && ok) revealBtn.hidden = true;
+    };
+    // "Show the answer": after two checks that are not right (as "Show a model answer" for code); it does not mark the
+    // exercise solved
+    const reveal = (fn) => {
+      revealBtn = h('button', { class: 'btn', type: 'button', hidden: !(p.n >= 2 && p.s !== 'solved') }, 'Show the answer');
+      revealBtn.addEventListener('click', () => { fn(); revealBtn.disabled = true; p.revealed = true; save(); });
+      actions.appendChild(revealBtn);
     };
     const explainBox = () => h('div', { class: 'explain' }, '<h3>Why</h3>' + ex.explain + (ex.source ? '<div class="src">' + esc(ex.source) + '</div>' : ''));
     const hintsUi = () => {
@@ -6916,15 +6941,16 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
       card.insertBefore(box, fb);
     };
     switch (ex.type) {
-      case 'choice': case 'multi': return renderChoice(ex, work, actions, fb, done, explainBox, hintsUi);
-      case 'number': return renderNumber(ex, work, actions, fb, done, explainBox, hintsUi);
-      case 'order': return renderOrder(ex, work, actions, fb, done, explainBox, hintsUi);
-      case 'bug': return renderBug(ex, work, actions, fb, done, explainBox, hintsUi);
+      case 'choice': case 'multi': return renderChoice(ex, work, actions, fb, done, explainBox, hintsUi, reveal);
+      case 'number': return renderNumber(ex, work, actions, fb, done, explainBox, hintsUi, reveal);
+      case 'order': return renderOrder(ex, work, actions, fb, done, explainBox, hintsUi, reveal);
+      case 'bug': return renderBug(ex, work, actions, fb, done, explainBox, hintsUi, reveal);
       case 'code': return renderCode(ex, work, actions, fb, done, explainBox, hintsUi);
       case 'yaml': return renderYaml(ex, work, actions, fb, done, explainBox, hintsUi);
       default: work.textContent = 'Unknown exercise type ' + ex.type;
     }
   }
+  const shownBox = () => h('div', { class: 'verdict warn' }, '<span class="mark">!</span><span>The answer is shown. The exercise stays unsolved: try it again later.</span>');
   const verdict = (ok, text) => h('div', { class: 'verdict ' + (ok === true ? 'pass' : ok === 'warn' ? 'warn' : 'fail') }, '<span class="mark">' + (ok === true ? '&#10003;' : ok === 'warn' ? '!' : '&#10007;') + '</span><span>' + text + '</span>');
 
   function shuffleOnce(ex, arr) {
@@ -6935,7 +6961,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
     return a;
   }
 
-  function renderChoice(ex, work, actions, fb, done, explainBox, hintsUi) {
+  function renderChoice(ex, work, actions, fb, done, explainBox, hintsUi, reveal) {
     const multi = ex.type === 'multi';
     const box = h('div', { class: 'options', role: multi ? 'group' : 'radiogroup', 'aria-labelledby': 'ex-title' });
     const opts = shuffleOnce(ex, ex.options.map((o, k) => Object.assign({ k }, o)));
@@ -6970,9 +6996,20 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
     });
     actions.appendChild(check);
     hintsUi();
+    reveal(() => {
+      fb.innerHTML = '';
+      for (const r of rows) {
+        r.lab.classList.remove('right', 'wrong'); const w = r.lab.querySelector('.why'); if (w) w.remove();
+        r.inp.checked = !!r.o.correct;
+        if (r.o.correct) r.lab.classList.add('right');
+        r.lab.appendChild(h('div', { class: 'why' }, '<b>' + (r.o.correct ? 'Right. ' : 'Not this one: ') + '</b>' + r.o.why));
+      }
+      fb.appendChild(shownBox());
+      fb.appendChild(explainBox());
+    });
   }
 
-  function renderNumber(ex, work, actions, fb, done, explainBox, hintsUi) {
+  function renderNumber(ex, work, actions, fb, done, explainBox, hintsUi, reveal) {
     const row = h('div', { class: 'numrow' });
     const id = 'n-' + ex.id;
     row.appendChild(h('label', { for: id, class: 'sr' }, 'Your answer'));
@@ -7000,9 +7037,15 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     actions.appendChild(check);
     hintsUi();
+    reveal(() => {
+      fb.innerHTML = '';
+      fb.appendChild(shownBox());
+      fb.appendChild(h('div', { class: 'fb ok' }, '<h3>The answer</h3><div class="body"><b>' + esc(String(ex.answer)) + (ex.unit ? ' ' + esc(ex.unit) : '') + '</b>' + (ex.tol ? ' (within ' + esc(String(ex.tol)) + ')' : '') + '</div>'));
+      fb.appendChild(explainBox());
+    });
   }
 
-  function renderOrder(ex, work, actions, fb, done, explainBox, hintsUi) {
+  function renderOrder(ex, work, actions, fb, done, explainBox, hintsUi, reveal) {
     let order = shuffleOnce(ex, ex.items.map((t, k) => ({ t, k })));
     if (order.every((x, k) => x.k === k)) order = order.slice(1).concat(order.slice(0, 1));
     const ol = h('ol', { class: 'order', 'aria-label': 'Items to put in order' });
@@ -7033,9 +7076,16 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
     });
     actions.appendChild(check);
     hintsUi();
+    reveal(() => {
+      order = order.slice().sort((a, b) => a.k - b.k);
+      draw(true);
+      fb.innerHTML = '';
+      fb.appendChild(shownBox());
+      fb.appendChild(explainBox());
+    });
   }
 
-  function renderBug(ex, work, actions, fb, done, explainBox, hintsUi) {
+  function renderBug(ex, work, actions, fb, done, explainBox, hintsUi, reveal) {
     const lines = ex.code.split('\n');
     const box = h('div', { class: 'buglist', role: 'group', 'aria-label': 'Code lines: select the wrong ones' });
     const picked = new Set();
@@ -7069,6 +7119,20 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
     });
     actions.appendChild(check);
     hintsUi();
+    reveal(() => {
+      fb.innerHTML = '';
+      box.querySelectorAll('.bugwhy').forEach((x) => x.remove());
+      const bad = new Set(ex.bad);
+      picked.clear();
+      els.forEach((b, k) => {
+        const n = k + 1;
+        b.classList.remove('right', 'wrong');
+        b.setAttribute('aria-pressed', bad.has(n) ? 'true' : 'false');
+        if (bad.has(n)) { picked.add(n); b.classList.add('right'); b.after(h('div', { class: 'bugwhy' }, '<b>The wrong line.</b> ' + ex.why[n])); }
+      });
+      fb.appendChild(shownBox());
+      fb.appendChild(explainBox());
+    });
   }
 
   // ---- code and YAML ---------------------------------------------------------------------------------------------------------
