@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-11-30 00:38 from the sources at e0f949a (plus uncommitted changes, if any); edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-11-30 08:44 from the sources at cbe4d5f (plus uncommitted changes, if any); edit the sources, not this file -->
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>IMPACTncd Exercises Answer Key</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -3284,11 +3284,11 @@ globalThis.EXERCISES.push(
     source: '04_model_outputs.qmd: "Never subtract two medians"; "Common mistakes"',
     title: 'Find the two wrong lines',
     type: 'bug',
-    prompt: 'This code should give how many fewer people have type 2 diabetes in 2030 with the programme (<code>ndpp</code>) than in the baseline (<code>sc0</code>), from the <code>prvl</code> summary. Two lines are wrong. Click them.',
+    prompt: 'This code should give how many fewer people have type 2 diabetes in 2030 with the GLP-1 scenario (<code>glp1</code>) than in the baseline (<code>sc0</code>), from the <code>prvl</code> summary. Two lines are wrong. Click them.',
     code: [
       's <- CKutils::read_parquet_dt(file.path(od, "summaries/prvl_scaled_up"))',
       's <- s[year == 2030L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]',
-      'prevented <- s[, .(med = median(t2dm)), keyby = scenario][, med[scenario == "sc0"] - med[scenario == "ndpp"]]',
+      'prevented <- s[, .(med = median(t2dm)), keyby = scenario][, med[scenario == "sc0"] - med[scenario == "glp1"]]',
     ].join('\n'),
     bad: [2, 3],
     why: {
@@ -3297,7 +3297,7 @@ globalThis.EXERCISES.push(
       3: 'Subtracting two medians. The same iteration of two scenarios shares its people, exposures and random numbers, so the difference within an iteration is precise; the median of a difference is not the difference of medians, and the intervals do not combine. <code>dcast()</code> to one column per scenario, subtract per <code>mc</code>, and take the quantiles of the differences.',
     },
     hints: ['One line is about the scale of the year, the other about the order of the two steps: difference first or quantile first?'],
-    explain: 'Two slips from the deck\'s list of common mistakes. The summaries (like the lifecourse) carry short years: <code>year == 30L</code>. And a contrast is made PER ITERATION and summarised afterwards: <code>dcast(s, mc + year ~ scenario, value.var = "t2dm")</code>, <code>d[, prevented := sc0 - ndpp]</code>, then the quantiles of <code>prevented</code> by year. A median across iterations is a fine summary of a LEVEL (the tables take quantiles of a level in the same way): it is subtracting two such medians that is wrong. For the standard contrasts the tables already do this: here, <code>case-years prevented or postponed</code> (the people with the condition, comparator minus scenario).',
+    explain: 'Two slips from the deck\'s list of common mistakes. The summaries (like the lifecourse) carry short years: <code>year == 30L</code>. And a contrast is made PER ITERATION and summarised afterwards: <code>dcast(s, mc + year ~ scenario, value.var = "t2dm")</code>, <code>d[, prevented := sc0 - glp1]</code>, then the quantiles of <code>prevented</code> by year. A median across iterations is a fine summary of a LEVEL (the tables take quantiles of a level in the same way): it is subtracting two such medians that is wrong. For the standard contrasts the tables already do this: here, <code>case-years prevented or postponed</code> (the people with the condition, comparator minus scenario).',
   },
   {
     id: 'd4-cmp-recipe', deck: 4, topic: 'Comparing scenarios', level: 2,
@@ -3309,7 +3309,7 @@ globalThis.EXERCISES.push(
       'Read the whole summary folder: <code>s <- CKutils::read_parquet_dt(file.path(od, "summaries/prvl_scaled_up"))</code>',
       'Add the strata up within each iteration, scenario and year: <code>s[, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario, year)]</code>',
       'Spread the scenarios into one column each: <code>dcast(s, mc + year ~ scenario, value.var = "t2dm")</code>',
-      'Subtract the scenarios within each iteration: <code>d[, prevented := sc0 - ndpp]</code>',
+      'Subtract the scenarios within each iteration: <code>d[, prevented := sc0 - glp1]</code>',
       'Take the quantiles of the differences across iterations, by year: <code>d[, as.list(quantile(prevented, c(0.5, 0.025, 0.975))), keyby = year]</code>',
     ],
     hints: ['The quantiles come last: they summarise the iterations, and the difference must already be made in each one.'],
@@ -3558,18 +3558,18 @@ globalThis.EXERCISES.push(
     source: '04_model_outputs.qmd: "Never subtract two medians" and "Comparing scenarios: prevented or postponed"',
     title: 'Case-years prevented, per iteration',
     type: 'code', mode: 'analysis', data: { s: 'prvl_summary' },
-    prompt: '<p>From the prevalence summary <code>s</code>: the <b>case-years of type 2 diabetes prevented or postponed by <code>ndpp</code></b> in <b>2031</b> (people with it in <code>sc0</code> minus in <code>ndpp</code>): the <b>median and the 95% uncertainty interval</b> across iterations (<code>quantile(..., c(0.5, 0.025, 0.975))</code>).</p>',
+    prompt: '<p>From the prevalence summary <code>s</code>: the <b>case-years of type 2 diabetes prevented or postponed by the GLP-1 scenario, <code>glp1</code></b> in <b>2031</b> (people with it in <code>sc0</code> minus in <code>glp1</code>): the <b>median and the 95% uncertainty interval</b> across iterations (<code>quantile(..., c(0.5, 0.025, 0.975))</code>).</p>',
     starter: '',
-    solution: 'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nd <- dcast(x, mc ~ scenario, value.var = "t2dm")\nd[, quantile(sc0 - ndpp, c(0.5, 0.025, 0.975))]',
+    solution: 'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nd <- dcast(x, mc ~ scenario, value.var = "t2dm")\nd[, quantile(sc0 - glp1, c(0.5, 0.025, 0.975))]',
     hints: ['Add the strata up per iteration and scenario first.', 'Make the difference WITHIN each <code>mc</code> (<code>dcast()</code> puts the two scenarios side by side), then the quantiles.'],
     explain: 'The same iteration of two scenarios shares its people, exposures and random numbers, so their difference within an iteration is precise; the contrast tables (<code>cypp</code> here) are made that way: per iteration, comparator minus scenario (positive = prevented), then quantiles. The difference of the two scenarios\' medians is a different number, and their intervals do not combine. In this practice summary the median difference is clearly larger than the difference of the medians.',
     tests: {
-      pass: ['x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nx[, .(cyp = t2dm[scenario == "sc0"] - t2dm[scenario == "ndpp"]), keyby = mc][, quantile(cyp, c(0.5, 0.025, 0.975))]',
-             'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nd <- dcast(x, mc ~ scenario, value.var = "t2dm")\nd[, prevented := sc0 - ndpp]\nd[, as.list(quantile(prevented, c(0.5, 0.025, 0.975)))]'],
+      pass: ['x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nx[, .(cyp = t2dm[scenario == "sc0"] - t2dm[scenario == "glp1"]), keyby = mc][, quantile(cyp, c(0.5, 0.025, 0.975))]',
+             'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nd <- dcast(x, mc ~ scenario, value.var = "t2dm")\nd[, prevented := sc0 - glp1]\nd[, as.list(quantile(prevented, c(0.5, 0.025, 0.975)))]'],
       fail: [
-        { code: 'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nmedian(x[scenario == "sc0", t2dm]) - median(x[scenario == "ndpp", t2dm])', expect: ['a-medians'], why: 'This subtracts the two scenarios\' MEDIANS, which the deck warns against: the median of a difference is not the difference of medians (here they differ by about 2,000 case-years), and it gives no interval. Difference per <code>mc</code>, then quantiles.' },
-        { code: 'd <- dcast(s[year == 31L], mc + agegrp + sex + dimd ~ scenario, value.var = "t2dm_prvl")\nd[, quantile(sc0 - ndpp, c(0.5, 0.025, 0.975))]', expect: ['diff'], why: 'This takes quantiles over the iterations\' STRATA (8 per iteration), not over the iterations: it describes how the strata differ. Add the strata up within each <code>mc</code> first, then take quantiles across the five iterations.' },
-        { code: 'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nd <- dcast(x, mc ~ scenario, value.var = "t2dm")\nd[, quantile(ndpp - sc0, c(0.5, 0.025, 0.975))]', expect: ['diff'], why: 'Prevented or postponed is the COMPARATOR minus the scenario (<code>sc0 - ndpp</code>): positive means prevented. <code>ndpp - sc0</code> gives the same numbers with the sign turned, and its quantiles swapped.' },
+        { code: 'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nmedian(x[scenario == "sc0", t2dm]) - median(x[scenario == "glp1", t2dm])', expect: ['a-medians'], why: 'This subtracts the two scenarios\' MEDIANS, which the deck warns against: the median of a difference is not the difference of medians (here they differ by about 2,000 case-years), and it gives no interval. Difference per <code>mc</code>, then quantiles.' },
+        { code: 'd <- dcast(s[year == 31L], mc + agegrp + sex + dimd ~ scenario, value.var = "t2dm_prvl")\nd[, quantile(sc0 - glp1, c(0.5, 0.025, 0.975))]', expect: ['diff'], why: 'This takes quantiles over the iterations\' STRATA (8 per iteration), not over the iterations: it describes how the strata differ. Add the strata up within each <code>mc</code> first, then take quantiles across the five iterations.' },
+        { code: 'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nd <- dcast(x, mc ~ scenario, value.var = "t2dm")\nd[, quantile(glp1 - sc0, c(0.5, 0.025, 0.975))]', expect: ['diff'], why: 'Prevented or postponed is the COMPARATOR minus the scenario (<code>sc0 - glp1</code>): positive means prevented. <code>glp1 - sc0</code> gives the same numbers with the sign turned, and its quantiles swapped.' },
       ],
     },
   },
@@ -3578,17 +3578,17 @@ globalThis.EXERCISES.push(
     source: '04_model_outputs.qmd: "QALYs and costs: the discount, type and costs_type columns" and "One row per simulant per year"',
     title: 'Read a value from the QALY table',
     type: 'code', mode: 'analysis', data: { q: 'qalys_table' },
-    prompt: '<p><code>q</code> is <code>tables/QALYs by year (not standardised).csv</code>. Give the <b>median cumulative QALYs</b> of <code>ndpp</code> up to <b>2031</b>, <b>discounted at 3.5%</b>. One number.</p>',
+    prompt: '<p><code>q</code> is <code>tables/QALYs by year (not standardised).csv</code>. Give the <b>median cumulative QALYs</b> of the GLP-1 scenario, <code>glp1</code>, up to <b>2031</b>, <b>discounted at 3.5%</b>. One number.</p>',
     starter: '',
-    solution: 'q[scenario == "ndpp" & year == 2031L & discount == "3.5%" & type == "QALYs_cuml", `qalys_50.0%`]',
+    solution: 'q[scenario == "glp1" & year == 2031L & discount == "3.5%" & type == "QALYs_cuml", `qalys_50.0%`]',
     hints: ['The table has a block of rows per <code>discount</code> and per <code>type</code>: filter both.', 'The tables use calendar years; the median is the <code>50.0%</code> column (backticks around its name).'],
     explain: 'The QALY and cost tables hold one block of rows per discount level and per <code>type</code> (the year\'s value, or <code>_cuml</code>, cumulated from the first year): filter both, or you read or add up several. The tables use calendar years (2031), unlike the lifecourse and the summaries (31). The median across iterations is the column <code>qalys_50.0%</code>.',
     tests: {
-      pass: ['q[scenario == "ndpp" & year == 2031 & discount == "3.5%" & type == "QALYs_cuml"][["qalys_50.0%"]]'],
+      pass: ['q[scenario == "glp1" & year == 2031 & discount == "3.5%" & type == "QALYs_cuml"][["qalys_50.0%"]]'],
       fail: [
-        { code: 'q[scenario == "ndpp" & year == 2031L & type == "QALYs_cuml", `qalys_50.0%`]', expect: ['a-discount'], why: 'Without <code>discount == "3.5%"</code> you get TWO numbers: the undiscounted (<code>0%</code>) and the discounted cumulative QALYs. Filter the discount level.' },
-        { code: 'q[scenario == "ndpp" & year == 2031L & discount == "3.5%" & type == "QALYs", `qalys_50.0%`]', expect: ['diff'], why: '<code>type == "QALYs"</code> is the QALYs of 2031 alone. Cumulated from the first year is <code>QALYs_cuml</code>.' },
-        { code: 'q[scenario == "ndpp" & year == 31L & discount == "3.5%" & type == "QALYs_cuml", `qalys_50.0%`]', expect: ['a-year-scale'], why: 'The tables use CALENDAR years: <code>year == 31L</code> matches no row (2031 is <code>2031L</code> here; 31 is the lifecourse\'s and the summaries\' short year).' },
+        { code: 'q[scenario == "glp1" & year == 2031L & type == "QALYs_cuml", `qalys_50.0%`]', expect: ['a-discount'], why: 'Without <code>discount == "3.5%"</code> you get TWO numbers: the undiscounted (<code>0%</code>) and the discounted cumulative QALYs. Filter the discount level.' },
+        { code: 'q[scenario == "glp1" & year == 2031L & discount == "3.5%" & type == "QALYs", `qalys_50.0%`]', expect: ['diff'], why: '<code>type == "QALYs"</code> is the QALYs of 2031 alone. Cumulated from the first year is <code>QALYs_cuml</code>.' },
+        { code: 'q[scenario == "glp1" & year == 31L & discount == "3.5%" & type == "QALYs_cuml", `qalys_50.0%`]', expect: ['a-year-scale'], why: 'The tables use CALENDAR years: <code>year == 31L</code> matches no row (2031 is <code>2031L</code> here; 31 is the lifecourse\'s and the summaries\' short year).' },
       ],
     },
   },
