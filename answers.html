@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-11-29 22:28 from the sources at 4f342c9 (plus uncommitted changes, if any); edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-11-30 00:38 from the sources at e0f949a (plus uncommitted changes, if any); edit the sources, not this file -->
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>IMPACTncd Exercises Answer Key</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="The answers to the IMPACTncd England training exercises (decks 1-3), with their explanations and sources.">
+<meta name="description" content="The answers to the IMPACTncd England training exercises (decks 1-4), with their explanations and sources.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
@@ -203,6 +203,13 @@ table.t { border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: t
 table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 4px 10px 4px 0; text-align: left; vertical-align: top; }
 table.t th { color: var(--muted); font-weight: 600; }
 table.t td.mono { font-family: var(--mono); font-size: 0.85rem; }
+table.rtab td.n { text-align: right; }
+table.rtab th, table.rtab td { padding-right: 14px; white-space: nowrap; }
+.twotab { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+.twotab > div { min-width: 0; }
+.twotab .lab, .datapanel .lab { font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.datapanel { margin-top: 14px; }
+.datapanel .cols { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
 pre.answer { background: var(--editor-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; overflow-x: auto; font-size: 0.9rem; line-height: 1.5; }
 
 /* the start page */
@@ -270,7 +277,7 @@ footer.foot, .foot { font-size: 0.85rem; color: var(--muted); }
   <div class="band-inner">
     <div>
       <div class="series">IMPACTncd England · training</div>
-      <h1>Exercises for decks 1&#8211;3: answer key</h1>
+      <h1>Exercises for decks 1&#8211;4: answer key</h1>
       <div class="tagline">Every exercise with its answer, the explanation and the slide or guide it comes from. For instructors.</div>
     </div>
     <button class="themebtn" id="themebtn" type="button" aria-label="Switch between light and dark">Theme</button>
@@ -2682,6 +2689,930 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
 })();
 </script>
 <script>
+/* src/bank_deck4.js */
+// docs/user_docs/slides/exercises/src/bank_deck4.js -- the exercises for deck 4 (04_model_outputs.qmd: the model's outputs),
+// parts A, B and C: the output folder (the three layers, the lifecourse on disk, parf_ref/ and logs/, running and exporting
+// again), the settings that shape the outputs (cols_for_output, strata_for_output, exposures_for_output, export_xps,
+// healthcare_costs) and the lifecourse (its rows, the packed conditions, the two weights, reading it yourself).
+// Format: README.md, "Writing an exercise". Graded by tests/run_tests.js (bank); every YAML text is also read by R
+// (tests/make_yaml_corpus.R).
+//
+// Facts come from the deck (slides and speaker notes), docs/user_docs/sim_design_settings.md (section 14, "Outputs"),
+// docs/user_docs/scenarios.md, docs/dev_notes/outputs_and_tables.md, the vignette understanding_model_outputs.Rmd and the package
+// source; each exercise names its slide in `source`. The deck's own run is a tiny illustration: no exercise here has one of its
+// counts, shares, medians or costs as an answer. Every answer follows from a RULE (a decode, a weight, a path, a setting) and
+// from invented numbers. The R in the `bug` exercises is checked by R's own parser (claude_process/exercises_page/deck4/).
+// The exercises that ask for R on small output tables (type 'code', mode 'analysis') are in bank_deck4c.js.
+globalThis.EXERCISES = globalThis.EXERCISES || [];
+(function () {
+  // a list-valued setting as the YAML reader gives it (a vector of names); a test of a requirement
+  const has = (names) => (v) => Array.isArray(v) && names.every((n) => v.includes(n));
+  // the shipped cols_for_output (inputs/sim_design.yaml: 16 names) and exposures_for_output (21 names)
+  const COLS = ['pid', 'pid_mrk', 'year', 'mc', 'age', 'agegrp', 'sex', 'dimd', 'ethnicity', 'ethn5', 'income', 'education', 'sha', 'LAD26CD', 'wt', 'wt_esp'];
+  const EXPS = ['age', 'sex', 'dimd', 'met', 'fruit', 'veg', 'smok_status', 'smok_cig', 'ets', 'alcohol', 'bmi', 'sbp', 'tchol', 'hba1c', 'energy', 'sugar', 'upf', 'upf_wt', 'free_sugar_frac', 'height', 'waist'];
+  const list = (key, names) => key + ':\n' + names.map((n) => '- ' + n).join('\n') + '\n';
+  // the shipped list with its two comments, as the starter of the exercises shows it
+  const colsShown = (extra) => 'cols_for_output:\n' + COLS.map((n) => '- ' + n + (n === 'ethn5' ? ' # 5-level Census 2021 groups' : n === 'income' || n === 'education' ? ' # needed for qaly estimation' : '')).join('\n')
+    + '\n' + (extra || []).map((n) => '- ' + n + '\n').join('');
+
+  globalThis.EXERCISES.push(
+    // ---- A. The output folder: three layers ----------------------------------------------------------------------------------
+    {
+      id: 'd4-layer-back', deck: 4, topic: 'Three layers', level: 1,
+      source: '04_model_outputs.qmd: "Today" (the one idea of the session), "Results by ethnicity, region or local authority?"',
+      title: 'Which layer do you go back to?',
+      type: 'choice',
+      prompt: 'The summaries and tables of your run are by scenario, year, age group, sex and deprivation decile (the shipped <code>strata_for_output</code>). You need the prevalence of CHD by the five-level ethnic group, <code>ethn5</code>, which neither has. The rule of this session: when a layer lacks what you need, go back a layer (and another, if that one lacks it too). Which is the right route?',
+      options: [
+        { text: 'The tables: pass <code>strata</code> with <code>ethn5</code> to <code>export_tables()</code>', correct: false, why: 'The tables are made from the summaries, so the strata of <code>export_tables()</code> are limited to what the summaries carry. These summaries have no <code>ethn5</code>.' },
+        { text: 'The summaries: add <code>ethn5</code> to <code>strata_for_output</code> and export again', correct: false, why: '<code>strata_for_output</code> is read by the run and is part of the baseline: a scenario must use the baseline\'s list. Adding a stratum other than <code>scenario</code> and <code>year</code> also stops <code>run()</code> while the shipped PARF correction table is named, because that table is by <code>agegrp</code>, <code>sex</code> and <code>dimd</code>. And it is unnecessary: the lifecourse already holds the column.' },
+        { text: 'The lifecourse: it already holds <code>ethn5</code>, so summarise it yourself, per iteration, with <code>wt_py</code> and the <code>%% 1000L</code> test, then take the median across iterations', correct: true, why: 'Yes. The tables lack the stratum and so do the summaries they are made from, so you go back to the lifecourse. Ethnicity, region, local authority, income and education are all lifecourse columns.' },
+        { text: 'A new run with <code>ethn5</code> added to <code>cols_for_output</code>', correct: false, why: '<code>ethn5</code> is already in the shipped <code>cols_for_output</code> (16 names), so the lifecourse holds it. A new run would write the same column.' },
+      ],
+      hints: ['Which layers carry <code>ethn5</code>? Start from the tables and look one layer back, and one more if you need to.'],
+      explain: 'Three layers, each made from the one before: the lifecourse (one row per simulant per year), the summaries (weighted sums per stratum, per iteration) and the tables (the median and the uncertainty across iterations). When a layer lacks what you need, go back a layer: from the tables to the summaries, and from the summaries to the lifecourse. For ethnicity, region, local authority, income or education the lifecourse is the layer: its columns are already there, so do not change <code>strata_for_output</code>. Add the weighted counts up yourself (<code>sum(wt_py[chd_prvl %% 1000L > 0L])</code> by <code>ethn5</code>, per iteration) and take the quantiles across iterations afterwards.',
+    },
+    {
+      id: 'd4-layer-folders', deck: 4, topic: 'Three layers', level: 1,
+      source: '04_model_outputs.qmd: "Three methods, three layers", "The output folder of a real run"',
+      title: 'Which call writes which folder?',
+      type: 'multi',
+      prompt: 'Which of these pairs of a call and a folder under <code>output_dir</code> are right? Tick all that apply.',
+      options: [
+        { text: '<code>run(1:5, multicore = TRUE, "sc0")</code> writes <code>lifecourse/</code>, and <code>parf_ref/</code> for the baseline', correct: true, why: 'Yes: <code>run()</code> writes the lifecourse of every chunk and scenario (and the logs), and the baseline <code>run("sc0")</code> writes the records in <code>parf_ref/</code> that every scenario reads.' },
+        { text: '<code>export_summaries()</code> writes <code>summaries/</code> and, with <code>export_xps: yes</code>, <code>xps/</code>', correct: true, why: 'Yes: <code>xps/</code> is a top-level folder of its own, written by <code>export_summaries()</code> (its default <code>type</code> includes <code>"xps"</code>), one file per chunk and scenario.' },
+        { text: '<code>export_tables()</code> writes <code>tables/</code>', correct: true, why: 'Yes: the third layer, the CSV tables, made from the summaries.' },
+        { text: '<code>export_tables(two_agegrps = TRUE)</code> writes <code>tables2agegrps/</code>, the tables with two age groups', correct: true, why: 'Yes: the tables with two age groups have a folder of their own.' },
+        { text: '<code>run()</code> writes the exposure summaries in <code>xps/</code>', correct: false, why: 'The exposure summaries are made from the lifecourse\'s <code>*_curr_xps</code> columns by <code>export_summaries()</code>. <code>run()</code> itself writes none.' },
+        { text: '<code>export_tables()</code> fills <code>plots/</code>', correct: false, why: '<code>plots/</code> is created empty and nothing in the package writes to it. Finding it empty after a full run and export is normal.' },
+        { text: '<code>export_summaries()</code> writes <code>tables/</code>', correct: false, why: '<code>tables/</code> is the third layer, written by <code>export_tables()</code> from the summaries.' },
+      ],
+      hints: ['Each method makes one layer from the one before it.'],
+      explain: '<code>run()</code> makes the lifecourse (and <code>logs/</code>, and <code>parf_ref/</code> for <code>sc0</code>); <code>export_summaries()</code> makes <code>summaries/</code> and <code>xps/</code>; <code>export_tables()</code> makes <code>tables/</code>, and <code>tables2agegrps/</code> with <code>two_agegrps = TRUE</code>. Everything is under the design\'s <code>output_dir</code>. Two top-level folders are not results: <code>logs/</code> (diagnostics) and <code>parf_ref/</code> (the baseline\'s records). <code>plots/</code> is created empty.',
+    },
+
+    // ---- A. The lifecourse on disk --------------------------------------------------------------------------------------------
+    {
+      id: 'd4-lc-path-order', deck: 4, topic: 'The lifecourse on disk', level: 1,
+      source: '04_model_outputs.qmd: "The lifecourse on disk"; "Quick reference"',
+      title: 'Build the path of a lifecourse file',
+      type: 'order',
+      prompt: 'The lifecourse file of <b>iteration 2</b>, scenario <code>sc0</code>, <b>chunk 3</b>, year <b>2030</b> lies under <code>output_dir</code> (the design has <code>num_chunks: 2</code>). Put the parts of its path in order, from <code>output_dir</code> down to the file.',
+      items: [
+        '<code>lifecourse/</code>',
+        '<code>mc=2/</code>',
+        '<code>scenario=sc0/</code>',
+        '<code>3_lifecourse.parquet/</code>',
+        '<code>year=30/</code>',
+        '<code>part-0.parquet</code>',
+      ],
+      hints: ['The deck colours the parts in this order: the layer, the iteration, the scenario, the chunk, the year, the data.'],
+      explain: 'The path is <code>lifecourse/mc=&lt;iteration&gt;/scenario=&lt;scenario&gt;/&lt;chunk&gt;_lifecourse.parquet/year=&lt;yy&gt;/part-0.parquet</code>: the layer, the iteration, the scenario, the chunk, the year, the data. The year is stored short (<code>year=30</code>, not 2030) and is in the folder name, not in the file: every Arrow-based reader adds it back as a column. With <code>num_chunks: 2</code>, iteration 2 holds chunks 3 and 4, so chunk 3 is one of its two chunks.',
+    },
+    {
+      id: 'd4-chunk-iteration', deck: 4, topic: 'The lifecourse on disk', level: 2,
+      source: '04_model_outputs.qmd: "The lifecourse on disk" (iteration m holds chunks (m - 1) x num_chunks + 1 ... m x num_chunks)',
+      title: 'Which iteration holds a chunk?',
+      type: 'number', answer: 3, tol: 0, unit: '',
+      prompt: 'A design has <code>num_chunks: 4</code>. The lifecourse folder holds a file named <code>11_lifecourse.parquet</code>. In which iteration\'s folder, <code>mc=</code> what, does it lie?',
+      wrong: [
+        { value: 2, why: '11 / 4 = 2.75: the iteration is that quotient rounded UP, not down. Iteration 2 holds chunks 5 to 8.' },
+        { value: 11, why: 'That is the chunk number. The folder <code>mc=</code> names the iteration, which is <code>num_chunks</code> chunks.' },
+        { value: 4, why: 'That is <code>num_chunks</code>, the number of chunks in each iteration, not the number of the iteration.' },
+      ],
+      hints: ['Iteration <i>m</i> holds chunks (<i>m</i> - 1) x <code>num_chunks</code> + 1 up to <i>m</i> x <code>num_chunks</code>.'],
+      explain: 'Iteration <i>m</i> holds chunks (<i>m</i> - 1) x <code>num_chunks</code> + 1 ... <i>m</i> x <code>num_chunks</code>, so the iteration is <code>ceiling(chunk / num_chunks)</code>: ceiling(11 / 4) = 3, and iteration 3 holds chunks 9 to 12. Inside a lifecourse file the column <code>mc</code> is the iteration and <code>mc_chunk</code> the chunk. In <code>parf_ref/</code> the <i>k</i> of <code>mc&lt;k&gt;...</code> is the chunk as well.',
+    },
+    {
+      id: 'd4-year-files', deck: 4, topic: 'The lifecourse on disk', level: 2,
+      source: '04_model_outputs.qmd: "The lifecourse on disk", "One row per simulant per year"; sim_design_settings.md: `sim_horizon_max`, `init_year_long`',
+      title: 'How many year files?',
+      type: 'number', answer: 336, tol: 0, unit: 'files',
+      prompt: 'A design has <code>init_year_long: 2013</code>, <code>sim_horizon_max: 2040</code> and <code>num_chunks: 3</code>. The baseline <code>sc0</code> is run for iterations <code>1:4</code>. The lifecourse has one file per chunk and year. How many year files (<code>part-0.parquet</code>) does the lifecourse of <code>sc0</code> hold?',
+      wrong: [
+        { value: 324, why: '27 years: that reads <code>sim_horizon_max</code> as a length, or leaves out one end. It is the FINAL year, both ends included: 2013 to 2040 is 28 years.' },
+        { value: 456, why: 'That counts 38 years, 2003 to 2040. The warm-up years (2003 to 2012 here) are not written.' },
+        { value: 112, why: '28 years x 4 iterations: the chunks are missing. Each iteration is <code>num_chunks</code> chunks, and each chunk has its own file for every year.' },
+        { value: 84, why: '28 years x 3 chunks: the iterations are missing. The files of every iteration are there.' },
+      ],
+      hints: ['Count the years first: <code>sim_horizon_max</code> is the last simulated year, not a length.', 'Then count the chunks: iterations x <code>num_chunks</code>.'],
+      explain: '2013 to 2040 is 28 simulated years (the horizon is the final year, both ends included; the warm-up years before 2013 are not written). Four iterations of three chunks are 12 chunks, and each chunk has one file for every year: 12 x 28 = 336.',
+    },
+
+    // ---- A. parf_ref/ and logs/ ------------------------------------------------------------------------------------------------
+    {
+      id: 'd4-no-parf-reference', deck: 4, topic: 'parf_ref/ and logs/', level: 3,
+      source: '04_model_outputs.qmd: "parf_ref/: the baseline\'s records", "strata_for_output: the summaries\' group-by", "Running and exporting again"; scenarios.md 2.2 and 9',
+      title: 'Why does the scenario stop?',
+      type: 'multi',
+      prompt: 'A scenario run stops within seconds, in the parent session, with a message that starts <code>No PARF reference for scenario ...</code>. Which of these could have caused it? Tick all that apply.',
+      options: [
+        { text: 'The scenario was run before the baseline <code>sc0</code>', correct: true, why: '<code>parf_ref/</code> is written by <code>run("sc0")</code> and read by every scenario: without it the scenario stops.' },
+        { text: '<code>IMPACTncd$del_outputs()</code> was called between the baseline and the scenario', correct: true, why: '<code>del_outputs()</code> deletes every file under <code>output_dir</code>: <code>parf_ref/</code> and the baseline\'s lifecourse (whose weights a scenario reads) included. The baseline must be run again before any scenario.' },
+        { text: 'The scenario\'s design has another <code>strata_for_output</code> than the baseline\'s', correct: true, why: 'The list is part of the baseline: a scenario must use the baseline\'s list, or it stops with this message.' },
+        { text: 'The baseline was run under another name, say <code>base</code>', correct: true, why: 'The baseline must be named <code>sc0</code>: the model treats any other run as a scenario and stops at once, with this message or with "The baseline scenario need to be named \'sc0\' and simulated first".' },
+        { text: 'The scenario is run for iterations <code>1:3</code> and the baseline for <code>1:5</code>', correct: false, why: 'Allowed: a scenario\'s iterations must be a subset of the baseline\'s.' },
+        { text: '<code>del_summaries()</code> was called after the baseline', correct: false, why: '<code>del_summaries()</code> empties <code>summaries/</code> only. <code>parf_ref/</code> and the lifecourse stay.' },
+        { text: 'The baseline was run with <code>windowed_exposure_cache: no</code>', correct: false, why: 'Then the baseline does not write the exposure cache (the <code>mc&lt;k&gt;_xps.qs</code> files) and the scenario generates its own exposures. That is no stop, and the results are identical either way.' },
+      ],
+      hints: ['What does a scenario read from the baseline? Its lifecourse (for the weights) and the records in <code>parf_ref/</code>.'],
+      explain: '<code>parf_ref/&lt;digest&gt;/</code> holds, for every chunk, four kinds of file: <code>mc&lt;k&gt;.qs</code> (the PARF reference), <code>mc&lt;k&gt;_acmref.qs</code> (the all-cause mortality model\'s averages of each year), <code>mc&lt;k&gt;_bundle.qs</code> (the starting disease states of every entering cohort) and <code>mc&lt;k&gt;_xps.qs</code> (the exposure cache, replayed by every scenario). The <i>k</i> is the chunk, not the iteration. The folder name is a digest of the design: a design change that needs a new baseline gives a new folder. Never delete <code>parf_ref/</code> between the baseline and its scenarios, and give each study its own <code>output_dir</code>.',
+    },
+    {
+      id: 'd4-esp-warning', deck: 4, topic: 'parf_ref/ and logs/', level: 2,
+      source: '04_model_outputs.qmd: "logs/: read them after every run"; sim_design_settings.md: `\'n\'`; outputs_and_tables.md: "The ESP-standardised outputs and empty cells"',
+      title: 'The log mentions empty ESP cells',
+      type: 'choice',
+      prompt: 'You read the log of a baseline run (<code>logs: yes</code>) and find a warning that, in some chunks, cells of the European Standard Population (5-year age group x sex x deprivation decile) had no simulant, so their population is missing from that chunk\'s ESP-standardised outputs (<code>*_esp</code>). What does that do to the ESP-standardised rates, and what is the cure?',
+      options: [
+        { text: 'The rates come out too low, because the empty cells are mostly the oldest, highest-mortality ones; the cure is more simulants per chunk (<code>\'n\'</code>)', correct: true, why: 'Yes: this is the deck\'s warning in the model\'s own words. The guide advises 10,000 or more per chunk for ESP outputs (the shipped value is 20,000).' },
+        { text: 'The rates come out too high; the cure is more simulants per chunk (<code>\'n\'</code>)', correct: false, why: 'The cure is right but the direction is not. The empty cells are mostly the oldest, highest-mortality ones, and their population drops out, so the rates come out LOW.' },
+        { text: 'The rates are only noisier, not biased; the cure is more iterations (<code>1:20</code> instead of <code>1:5</code>)', correct: false, why: 'It is a bias, not noise: the ESP population of the empty cells is missing from the chunk\'s output, so the rates come out low. The cure the deck gives is a larger <code>\'n\'</code>.' },
+        { text: 'The rates come out too low; the cure is more chunks (<code>num_chunks</code>)', correct: false, why: 'The direction is right, but the ESP weights are made per chunk: what matters is how many simulants each chunk has. More chunks of the same size leave each chunk as thin as before. Raise <code>\'n\'</code>.' },
+      ],
+      hints: ['The ESP weight <code>wt_esp</code> is made per chunk.'],
+      explain: 'The weights <code>wt_esp</code> are made per chunk. With small chunks some ESP cells where the locality has population have no simulant, so their ESP population drops out of that chunk\'s <code>*_esp</code> outputs, and ESP-standardised rates come out LOW. The cure is a larger <code>\'n\'</code> (the guide measured about 4.6% of the 85+ standard population missing per chunk-year at 2,500 per chunk, 0.27% at 10,000 and about 0.03% at 20,000). Only the baseline checks its cells, once per chunk, and with <code>logs: yes</code> the warning is written in the run\'s log, not on the screen of a long job: this is why you read the logs after every run.',
+    },
+
+    // ---- A. Running and exporting again ----------------------------------------------------------------------------------------
+    {
+      id: 'd4-del-summaries', deck: 4, topic: 'Running and exporting again', level: 2,
+      source: '04_model_outputs.qmd: "Running and exporting again"; R/Simulation_class_summaries.R: the incremental export',
+      title: 'When must you delete the summaries first?',
+      type: 'multi',
+      prompt: 'You have run <code>sc0</code> and <code>sc1</code> for iterations <code>1:5</code> and called <code>export_summaries()</code>. Then something changes. In which of these cases must you call <code>del_summaries()</code> before exporting again, because the export cannot tell that the summaries are stale? Tick all that apply.',
+      options: [
+        { text: 'You run <code>sc1</code> again, under the same name, with a changed scenario function', correct: true, why: 'The lifecourse of <code>sc1</code> is overwritten (with a message), but its old summaries still look complete: the export sees every scenario present and skips the iterations. <code>del_summaries()</code>, then export.' },
+        { text: 'You update the package, the inputs or the design and keep the same scenarios', correct: true, why: 'Nothing tells the export that the summaries are stale: the same scenarios count as complete. <code>del_summaries()</code>, then export.' },
+        { text: 'You run a new scenario <code>sc2</code>, for iterations <code>1:5</code>', correct: false, why: 'The next export adds it: it re-exports the iterations that <code>sc2</code> is missing from (at the cost of writing those iterations\' other scenarios again).' },
+        { text: 'You run iterations <code>6:10</code> of <code>sc0</code> and <code>sc1</code>', correct: false, why: 'New iterations are added by the next export: it exports every iteration whose summaries lack a scenario of its lifecourse.' },
+        { text: 'The export was killed half way, when the machine ran out of memory', correct: false, why: 'An interrupted export is finished by the next call: each iteration\'s export of a type is flagged in progress until it is done, so no cleaning is needed.' },
+        { text: 'You want other quantiles in the tables', correct: false, why: '<code>export_tables()</code> rewrites the tables from the summaries (fast). The summaries are not touched, so nothing needs deleting.' },
+        { text: 'You want to add <code>sc2</code> and first tidy the folder with <code>del_outputs()</code>', correct: false, why: 'Adding a scenario needs no deletion, and <code>del_outputs()</code> would harm: it deletes every file, <code>parf_ref/</code> and both lifecourses included, so the baseline would have to be run again before any scenario. Use it only before a new baseline.' },
+      ],
+      hints: ['The export skips an iteration when its summaries already hold every scenario of its lifecourse (for every requested type).'],
+      explain: 'The export skips an iteration only when, for every type you ask for, its summaries already hold every scenario of its lifecourse. So a scenario run after an export, new iterations and a new type are all picked up by simply exporting again, and an interrupted export is finished by the next call. What the export cannot see is a summary made stale while its scenarios are unchanged: a scenario re-run under its own name, or a change of the design, the inputs or the code. Then <code>del_summaries()</code>, then export. It still refuses, rather than lose data, in three cases: summaries of a scenario whose lifecourse is gone, an unreadable file, and the other <code>single_year_of_age</code> shape. Running every scenario first and exporting once is still the cheapest.',
+    },
+
+    // ---- B. The settings that shape the outputs --------------------------------------------------------------------------------
+    {
+      id: 'd4-needs-run', deck: 4, topic: 'The settings that shape the outputs', level: 2,
+      source: '04_model_outputs.qmd: "Where each choice is made"; sim_design_settings.md section 14',
+      title: 'What does a change cost?',
+      type: 'multi',
+      prompt: 'Which of these changes need <code>run()</code> again, and not only another export? Tick all that apply.',
+      options: [
+        { text: 'Adding a column of your own to <code>cols_for_output</code>', correct: true, why: '<code>cols_for_output</code> is read by the run: the lifecourse is written by <code>run()</code>, and a column that was left out then cannot be brought back by an export.' },
+        { text: 'Changing <code>strata_for_output</code>', correct: true, why: 'It is read by the run and is part of the baseline: a new baseline. (Strata other than the shipped ones also need a refitted PARF correction table, which is a calibration step.)' },
+        { text: 'Switching <code>export_xps</code> from <code>no</code> to <code>yes</code>', correct: false, why: 'Read only by the exports, so no new run. No exposure summaries have been written yet, so the next <code>export_summaries()</code> has work to do and writes <code>xps/</code>.' },
+        { text: 'Changing <code>healthcare_costs</code> from <code>hcucost</code> to <code>legacy</code>', correct: false, why: 'Read only by the exports, so no new run: delete the old <code>costs</code> and <code>hcu</code> summaries and export again.' },
+        { text: 'Naming a numeric column the lifecourse already holds in <code>exposures_for_output</code>', correct: false, why: 'It only changes the exposure summaries, so no new run. But <code>export_summaries()</code> skips an iteration whose exposure summaries are already complete (a file for every chunk of every scenario), so a plain export would not add the column: call <code>del_summaries()</code> first (with the default <code>type</code>, every iteration is then exported again and <code>xps/</code> is rewritten with it), then <code>export_summaries()</code>.' },
+        { text: 'Asking <code>export_tables()</code> for other quantiles (<code>prbl</code>) or another <code>comparator_scenario</code>', correct: false, why: 'The arguments of the export methods never need a run: export the tables again (minutes).' },
+        { text: 'Setting <code>keep_lifecourse: no</code> to save disk', correct: false, why: 'Read by nothing: the lifecourse is always kept, and either value does the same.' },
+      ],
+      hints: ['The design keys that the run reads are the ones that decide what the lifecourse holds and the baseline\'s strata.'],
+      explain: '<code>cols_for_output</code> and <code>strata_for_output</code> are read by the run, so changing them needs a run (for <code>strata_for_output</code>, a new baseline). The other design keys (<code>exposures_for_output</code>, <code>export_xps</code>, <code>healthcare_costs</code>) are read only by the exports, so none needs a new run. Switching <code>export_xps</code> on, when no exposure summaries exist yet, needs only another <code>export_summaries()</code>; after a change to <code>exposures_for_output</code> or <code>healthcare_costs</code> the old summaries still count as complete, so <code>del_summaries()</code> first, then export. The arguments of the two export methods never need a run, and a table needs only <code>export_tables()</code> again. <code>keep_lifecourse</code> and <code>scenarios</code> are read by nothing.',
+    },
+    {
+      id: 'd4-yaml-cols', deck: 4, topic: 'The settings that shape the outputs', level: 2,
+      source: '04_model_outputs.qmd: "cols_for_output: the lifecourse\'s columns"; sim_design_settings.md: `cols_for_output`',
+      title: 'Which of your columns need listing?',
+      type: 'yaml',
+      prompt: 'Your scenarios create four columns of your own: <code>prog_flag</code> (0 or 1), <code>prog_years_prvl</code> (a duration counter), <code>prog_costs</code> (a cost per person-year) and <code>prog_dose</code> (a number). You want all four in the lifecourse. Edit the shipped list below, and keep every name it has.',
+      hints: ['A column is kept when it is listed OR its name matches a suffix: <code>_prvl</code>, <code>_contd</code> and <code>_costs</code> are three of the suffixes.', 'List what no suffix covers, spelt exactly: a listed name that is not a column is ignored without a word.'],
+      starter: colsShown(),
+      solution: colsShown(['prog_flag', 'prog_dose']),
+      expect: [
+        { key: 'cols_for_output', title: 'prog_flag and prog_dose are not both listed', msg: 'A column is kept when it is listed or its name starts cms_ or ends _prvl, _dgns, _mrtl, _contd, _costs or _curr_xps. prog_flag and prog_dose match none of these, so they must be listed, spelt exactly (a listed name that is not a column is silently ignored).', test: has(['prog_flag', 'prog_dose']) },
+        { key: 'cols_for_output', title: 'A name of the shipped list is gone', msg: 'The task is to keep every name the list has: pid, pid_mrk, year and wt are needed to finish the lifecourse, wt_esp by the summaries, income and education by the QALYs, LAD26CD under use_LAD_projections.', test: has(COLS) },
+      ],
+      explain: 'A column is kept in the lifecourse when it is listed in <code>cols_for_output</code> <b>or</b> its name starts <code>cms_</code> or ends <code>_prvl</code>, <code>_dgns</code>, <code>_mrtl</code>, <code>_contd</code>, <code>_costs</code> or <code>_curr_xps</code>. So <code>prog_years_prvl</code> and <code>prog_costs</code> need no listing (the summaries then use them through their suffix: prevalence and incidence from the counter, a cost per person-year), while <code>prog_flag</code> and <code>prog_dose</code> have to be listed (listing the other two as well does no harm). Three traps: a name starting <code>prb_</code> is never kept, even when listed; a listed name that is not a column is ignored silently, so a typo gives no error; and the list is read by the run, so a change needs <code>run()</code> again. Use the same list for the baseline and its scenarios: with different lists the lifecourses have different columns, and a scenario with another list also regenerates its exposures.',
+      tests: {
+        pass: [
+          colsShown(['prog_flag', 'prog_years_prvl', 'prog_costs', 'prog_dose']),
+          'cols_for_output: [prog_dose, prog_flag, ' + COLS.join(', ') + ']\n',
+        ],
+        fail: [
+          { code: colsShown(['prog_flag']), expect: ['prog_flag and prog_dose are not both listed', 'requirement'] },
+          { code: colsShown(['prog_flaq', 'prog_dose']), expect: ['prog_flag and prog_dose are not both listed', 'requirement'] },
+          { code: colsShown(['prog_flag', 'prog_dose_curr_xps']), expect: ['prog_flag and prog_dose are not both listed', 'requirement'] },
+          { code: list('cols_for_output', ['prog_flag', 'prog_years_prvl', 'prog_costs', 'prog_dose']), expect: ['A name of the shipped list is gone', 'requirement'] },
+        ],
+      },
+    },
+    {
+      id: 'd4-yaml-strata', deck: 4, topic: 'The settings that shape the outputs', level: 3,
+      source: '04_model_outputs.qmd: "strata_for_output: the summaries\' group-by", "Changing the strata: the model\'s own messages", "Results by ethnicity, region or local authority?"; sim_design_settings.md: `strata_for_output`',
+      title: 'Fix the strata of the summaries',
+      type: 'yaml',
+      prompt: 'A colleague edited the design to get results by deprivation quintile and by ethnicity. It is refused when it is read: <code>strata_for_output references column(s) not in cols_for_output: qimd. ...</code> You will run against the shipped baseline, with the shipped PARF correction table, and you will not change <code>cols_for_output</code> (that needs a new run). Edit <code>strata_for_output</code> so that the design is accepted, <code>run()</code> starts, the summaries keep the scenarios and the years apart, and tables by deprivation quintile are still possible.',
+      hints: ['The quintile, <code>qimd</code>, is derived exactly from <code>dimd</code>.', 'The shipped PARF correction table is by <code>agegrp</code>, <code>sex</code> and <code>dimd</code>.', 'The summaries group by exactly <code>mc</code> plus this list.'],
+      starter: colsShown() + 'strata_for_output:\n- year\n- agegrp\n- sex\n- dimd\n- qimd\n- ethnicity\n',
+      solution: colsShown() + 'strata_for_output:\n- scenario\n- year\n- agegrp\n- sex\n- dimd\n',
+      expect: [
+        { key: 'strata_for_output', title: 'Keep scenario and year', msg: 'The summaries group by exactly mc plus this list, so without scenario the scenarios are added together (and without year, the years); export_tables() expects both columns.', test: has(['scenario', 'year']) },
+        { key: 'strata_for_output', title: 'qimd need not be listed', msg: 'The quintile is derived exactly from dimd, so tables by quintile work without it. Listed here, it must also be in cols_for_output, or the design is refused: the message your colleague saw.', test: (v) => Array.isArray(v) && !v.includes('qimd') },
+        { key: 'strata_for_output', title: 'Another stratum stops run()', msg: 'ethnicity is a lifecourse column, so the design is read, but adding a stratum other than scenario and year stops run() while the shipped parf_kappa_table is named: that table is by agegrp, sex and dimd and must match the design\'s report strata. For results by ethnicity summarise the lifecourse yourself.', test: (v) => Array.isArray(v) && v.every((x) => ['scenario', 'year', 'agegrp', 'sex', 'dimd', 'qimd'].includes(x)) },
+        { key: 'strata_for_output', title: 'Keep agegrp, sex and dimd', msg: 'They are the strata of the shipped baseline and of its PARF correction table, and the equity tables need dimd.', test: has(['agegrp', 'sex', 'dimd']) },
+      ],
+      explain: '<code>strata_for_output</code> is the group-by of every summary: <code>mc</code> plus this list. Three rules decide this answer. <code>qimd</code> need not be listed, because it is derived exactly from <code>dimd</code> (the converse does not hold: deciles cannot be recovered from quintiles). A name listed there must be a lifecourse column, or the design is refused (the first of the two messages in the deck). <code>scenario</code> and <code>year</code> must stay, or the summaries add the scenarios (or the years) together. And the list is part of the baseline: a scenario must use the baseline\'s list, and adding or removing a stratum other than <code>scenario</code> and <code>year</code> stops <code>run()</code> before any work while the shipped <code>parf_kappa_table</code> is named (the second message), because that table is by <code>agegrp</code>, <code>sex</code> and <code>dimd</code>. Refitting it is a calibration step, a different model. Results by ethnicity, region or local authority come from the lifecourse, with <code>wt_py</code> and <code>%% 1000L</code>, not from this list.',
+      tests: {
+        pass: [
+          colsShown() + 'strata_for_output: [dimd, sex, agegrp, year, scenario]\n',
+          colsShown() + 'strata_for_output:\n- scenario\n- year\n- agegrp\n- sex\n- dimd\n# - ethnicity\n# - sha\n',
+        ],
+        fail: [
+          { code: colsShown() + 'strata_for_output:\n- year\n- agegrp\n- sex\n- dimd\n- qimd\n- ethnicity\n', expect: ['Keep scenario and year', 'qimd need not be listed', 'Another stratum stops run()'] },
+          { code: colsShown() + 'strata_for_output:\n- scenario\n- year\n- agegrp\n- sex\n- dimd\n- ethnicity\n', expect: ['Another stratum stops run()'] },
+          { code: colsShown() + 'strata_for_output:\n- scenario\n- year\n- agegrp\n- sex\n- dimd\n- qimd\n', expect: ['qimd need not be listed'] },
+          { code: colsShown() + 'strata_for_output:\n- year\n- agegrp\n- sex\n- dimd\n', expect: ['Keep scenario and year'] },
+          { code: colsShown() + 'strata_for_output:\n- scenario\n- year\n- agegrp\n- sex\n- sha\n', expect: ['Another stratum stops run()', 'Keep agegrp, sex and dimd'] },
+          { code: colsShown(['qimd']) + 'strata_for_output:\n- scenario\n- year\n- agegrp\n- sex\n- dimd\n- qimd\n', expect: ['qimd need not be listed'] },
+        ],
+      },
+    },
+    {
+      id: 'd4-yaml-xps', deck: 4, topic: 'The settings that shape the outputs', level: 2,
+      source: '04_model_outputs.qmd: "exposures_for_output, export_xps and healthcare_costs"; sim_design_settings.md: `export_xps`, `exposures_for_output`',
+      title: 'Exposure summaries with a column of your own',
+      type: 'yaml',
+      prompt: 'The design below has the exposure summaries switched off. Switch them on, and add your own column <code>prog_dose</code> (a number created by your scenario, and already listed in <code>cols_for_output</code>, which is not shown) to the extra columns the exposure summaries average. Keep every name the list already has.',
+      hints: ['<code>export_xps</code> takes <code>yes</code> or <code>no</code>, unquoted.', 'A name in <code>exposures_for_output</code> is added only if it is a numeric column of the lifecourse.'],
+      starter: 'export_xps: no\n' + list('exposures_for_output', EXPS),
+      solution: 'export_xps: yes\n' + list('exposures_for_output', EXPS.concat(['prog_dose'])),
+      expect: [
+        { key: 'export_xps', kind: 'lgl', equals: true, title: 'export_xps is not TRUE', msg: 'With no the exposure summaries are not written: export_summaries() writes xps/xps20 and xps/xps5 only with export_xps: yes (unquoted).' },
+        { key: 'exposures_for_output', title: 'prog_dose is not listed', msg: 'exposures_for_output names extra numeric lifecourse columns for the exposure summaries. Add prog_dose, spelt exactly.', test: has(['prog_dose']) },
+        { key: 'exposures_for_output', title: 'A name of the list is gone', msg: 'The task is to add a name and keep the ones the list already has.', test: has(EXPS) },
+      ],
+      explain: '<code>export_xps: yes</code> lets <code>export_summaries()</code> (whose default <code>type</code> includes <code>"xps"</code>) write the exposure summaries, <code>xps/xps20</code> (population-weighted means by 20-year age group, sex and deprivation quintile) and <code>xps/xps5</code> (age-standardised), from the lifecourse\'s <code>*_curr_xps</code> columns; <code>run()</code> writes none. <code>exposures_for_output</code> names <b>extra</b> columns for them: a listed name is added only if it is a numeric column of the lifecourse. Because the lifecourse keeps <code>*_curr_xps</code> and not the bare exposure names, and <code>sex</code> and <code>dimd</code> are factors, the 21 shipped names add only <code>age</code>. A column of your own is added when it is in the lifecourse (listed in <code>cols_for_output</code>) and numeric; a name ending <code>_curr_xps</code> would be kept and averaged without any listing. Both keys are read only by the exports, so no new run. Switching <code>export_xps</code> on needs only another <code>export_summaries()</code>. After a change to <code>exposures_for_output</code>, call <code>del_summaries()</code> first (otherwise the exposure summaries already written count as complete and are skipped), then <code>export_summaries()</code>. (<code>del_summaries()</code> empties <code>summaries/</code>, not <code>xps/</code>: it works because, with the default <code>type</code>, every iteration is then exported again, the exposure summaries with it. For an export of <code>type = "xps"</code> alone, delete the <code>xps/</code> folder instead.)',
+      tests: {
+        pass: [
+          'export_xps: true\n' + list('exposures_for_output', ['prog_dose'].concat(EXPS)),
+          'export_xps: yes # on\nexposures_for_output: [' + EXPS.join(', ') + ', prog_dose]\n',
+        ],
+        fail: [
+          { code: 'export_xps: no\n' + list('exposures_for_output', EXPS.concat(['prog_dose'])), expect: ['export_xps is not TRUE', 'requirement'] },
+          { code: 'export_xps: "yes"\n' + list('exposures_for_output', EXPS.concat(['prog_dose'])), expect: ['A quoted', 'requirement'] },
+          { code: 'export_xps: yes\n' + list('exposures_for_output', EXPS), expect: ['prog_dose is not listed', 'requirement'] },
+          { code: 'export_xps: yes\n' + list('exposures_for_output', EXPS.concat(['prog_dose_curr_xps'])), expect: ['prog_dose is not listed', 'requirement'] },
+          { code: 'export_xps: yes\n' + list('exposures_for_output', ['age', 'prog_dose']), expect: ['A name of the list is gone', 'requirement'] },
+        ],
+      },
+    },
+    {
+      id: 'd4-hc-legacy', deck: 4, topic: 'The settings that shape the outputs', level: 2,
+      source: '04_model_outputs.qmd: "exposures_for_output, export_xps and healthcare_costs"; sim_design_settings.md: `healthcare_costs`',
+      title: 'Switching the costing method',
+      type: 'choice',
+      prompt: 'You have run every scenario and exported the summaries and the tables. Now you want the flat per-condition costs of the model\'s earlier versions, so you change the design to <code>healthcare_costs: legacy</code> (<code>method: legacy</code>). What must you do to get the new costs?',
+      options: [
+        { text: 'Delete the old <code>costs</code> and <code>hcu</code> summaries, then export the summaries and the tables again: no new run', correct: true, why: 'Yes. The setting is read only by the exports (it is in no checksum, cache key or baseline record), so nothing is re-run; but the old summaries must go first, or the export skips the iterations already summarised.' },
+        { text: 'Run every scenario again, because the costs are computed during <code>run()</code>', correct: false, why: 'The costs are computed by <code>export_summaries()</code> from the lifecourse\'s recorded conditions (<code>&lt;d&gt;_dgns</code>): changing the method needs no new run.' },
+        { text: 'Call <code>export_summaries()</code> again: it sees the new setting and recomputes the costs', correct: false, why: 'The export skips an iteration whose summaries already hold every scenario, and it cannot see that the costing changed: the old costs would stay.' },
+        { text: 'Call <code>export_tables()</code> again: the tables compute the costs from the lifecourse', correct: false, why: 'The tables are made from the summaries. The costs are computed one layer earlier, by <code>export_summaries()</code>.' },
+      ],
+      hints: ['At which layer are the costs computed? And what makes the export skip an iteration?'],
+      explain: '<code>healthcare_costs</code> is read only by <code>export_summaries()</code>. The default <code>method: hcucost</code> gives every person-year its healthcare activity (summary <code>hcu</code>) and costs from the RECORDED conditions (<code>&lt;d&gt;_dgns</code>); <code>legacy</code> gives the flat cost of each prevalent condition plus a base cost, and no activity, so the <code>hcu</code> summary is not written. Change it, delete the old <code>costs</code> and <code>hcu</code> summaries (<code>del_summaries()</code> empties the whole summaries folder), and export again. Under <code>hcucost</code> the five components (<code>healthcare_pc_cost</code>, <code>healthcare_ae_cost</code>, <code>healthcare_op_cost</code>, <code>healthcare_apc_cost</code>, <code>healthcare_rx_cost</code>) are parts of <code>healthcare_cost</code>: never add them to it.',
+    },
+
+    // ---- C. The lifecourse ------------------------------------------------------------------------------------------------------
+    {
+      id: 'd4-packed-now', deck: 4, topic: 'Reading the lifecourse', level: 2,
+      source: '04_model_outputs.qmd: "Conditions are packed: decode before counting"',
+      title: 'How many people have it now?',
+      type: 'number', answer: 300, tol: 0, unit: 'people',
+      prompt: 'Seven simulants have these values of <code>andep_prvl</code> (anxiety and depression) in one year, one simulant each: <code>0</code>, <code>1</code>, <code>5</code>, <code>1000</code>, <code>1003</code>, <code>2000</code> and <code>NA</code>. Each row stands for 100 person-years (<code>wt_py = 100</code>), and nobody died. How many people have the condition <b>now</b>?',
+      wrong: [
+        { value: 500, why: 'That is <code>v > 0</code>: it also counts 1000 and 2000, who had the condition and are cured. "Has it now" is <code>v %% 1000L > 0L</code>.' },
+        { value: 200, why: 'That counts first spells only (1 and 5). 1003 is the third year of a SECOND spell: that person is ill now.' },
+        { value: 100, why: 'That is the new cases (<code>v %% 1000L == 1L</code>: the value 1), not the people who have it now.' },
+        { value: 700, why: 'That counts every row. 0 is never had it, 1000 and 2000 are cured, and <code>NA</code> is never prevalent.' },
+      ],
+      hints: ['value = prior spells x 1000 + current duration. The person is ill now when the current duration is above 0.'],
+      explain: 'The packed value is prior spells x 1000 + the current duration. 0 never had it; 1 is the first year of a first spell (an incident case); 5 the fifth year of the first spell; 1000 and 2000 cured once and twice, not ill now; 1003 the third year of a second spell; <code>NA</code> never prevalent. The rows ill now are 1, 5 and 1003: 3 x 100 = 300. In code: <code>sum(wt_py[v %% 1000L > 0L], na.rm = TRUE)</code>, or <code>lc[v %% 1000L > 0L, sum(wt_py)]</code> in data.table, which drops an <code>NA</code> in <code>i</code>; without one of the two, the <code>NA</code> row makes the sum <code>NA</code>. Never <code>v > 0</code>. New cases this year are <code>sum(wt[v %% 1000L == 1L], na.rm = TRUE)</code>.',
+    },
+    {
+      id: 'd4-wt-py-sum', deck: 4, topic: 'Reading the lifecourse', level: 2,
+      source: '04_model_outputs.qmd: "Two weights for two kinds of count"; outputs_and_tables.md: "The summaries\' two weights"',
+      title: 'The population from the weights',
+      type: 'number', answer: 2850, tol: 0, unit: 'people',
+      prompt: 'Five rows of a lifecourse in one year (the numbers are invented):'
+        + '<ul><li>row 1: <code>wt</code> 600, <code>all_cause_mrtl</code> 0</li>'
+        + '<li>row 2: <code>wt</code> 600, <code>all_cause_mrtl</code> 2 (died of CHD)</li>'
+        + '<li>row 3: <code>wt</code> 600, <code>all_cause_mrtl</code> 0</li>'
+        + '<li>row 4: <code>wt</code> 900, <code>all_cause_mrtl</code> 0</li>'
+        + '<li>row 5: <code>wt</code> 900, <code>all_cause_mrtl</code> 11 (died of lung cancer)</li></ul>'
+        + 'What is the mid-year population of these rows, that is, the sum of <code>wt_py</code>?',
+      wrong: [
+        { value: 3600, why: 'That is the sum of <code>wt</code>: the START-of-year population, larger than the mid-year one by half the year\'s deaths. A population is summed with <code>wt_py</code>.' },
+        { value: 2100, why: 'That keeps only the rows of people alive at the end of the year. A simulant who died this year still counts for half a year: <code>wt_py</code> halves their weight, it does not remove it.' },
+        { value: 1800, why: 'That is <code>wt</code> x 0.5 for every row. Only the rows of simulants who died this year are halved.' },
+        { value: 1500, why: 'That is the deaths: the sum of <code>wt</code> over the rows with <code>all_cause_mrtl > 0</code> (600 + 900). Deaths are events, summed with <code>wt</code>, but the question is the population.' },
+      ],
+      hints: ['<code>wt_py = wt x (1 - 1/2 x died this year)</code>.'],
+      explain: '<code>wt_py = wt x (1 - 0.5 x (all_cause_mrtl > 0))</code> gives 600, 300, 600, 900 and 450: their sum, 2,850, is the mid-year population (ONS\'s mid-year population, in the real outputs). The sum of <code>wt</code> (3,600) is the population at the START of the year, larger by about half the year\'s deaths. Sum <code>wt</code> for events (here, the deaths: 600 + 900 = 1,500) and <code>wt_py</code> for populations, stocks (the people with a condition) and means. <code>wt_py</code> is not stored: <code>lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]</code>.',
+    },
+    {
+      id: 'd4-bug-year-weight', deck: 4, topic: 'Reading the lifecourse', level: 2,
+      source: '04_model_outputs.qmd: "One row per simulant per year", "Two weights for two kinds of count", "Reading the lifecourse yourself"; sim_design_settings.md: `num_chunks`',
+      title: 'Find the two wrong lines',
+      type: 'bug',
+      prompt: 'This code should give, for iteration 1 of the baseline (the design has <code>num_chunks: 2</code>), the population, the new CHD cases and the deaths of <b>2030</b>. Two lines are wrong. Click them.',
+      code: [
+        'library(data.table)',
+        'od <- IMPACTncd$design$sim_prm$output_dir',
+        'files <- file.path(od, sprintf("lifecourse/mc=1/scenario=sc0/%d_lifecourse.parquet", 1:2))',
+        'lc <- rbindlist(lapply(files, CKutils::read_parquet_dt))',
+        'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]',
+        'lc30 <- lc[year == 2030L]',
+        'people <- lc30[, sum(wt)]',
+        'chd_new <- lc30[chd_prvl %% 1000L == 1L, sum(wt)]',
+        'deaths <- lc30[all_cause_mrtl > 0L, sum(wt)]',
+      ].join('\n'),
+      bad: [6, 7],
+      hints: ['One line filters on the wrong kind of year; one sums the wrong weight for a population.'],
+      why: {
+        1: 'Loads data.table, for <code>[</code>, <code>:=</code> and <code>rbindlist()</code>.',
+        2: 'The folder the run wrote to is the design\'s <code>output_dir</code>.',
+        3: 'The path is <code>lifecourse/mc=&lt;iteration&gt;/scenario=&lt;scenario&gt;/&lt;chunk&gt;_lifecourse.parquet</code>. With <code>num_chunks: 2</code> iteration 1 holds chunks 1 and 2, and both are needed: each chunk\'s weights are divided by <code>num_chunks</code>, so one chunk alone stands for about half the population.',
+        4: 'Reads the two chunks and stacks them. The year comes back as a column, from the <code>year=&lt;yy&gt;</code> folder names.',
+        5: 'Right: <code>wt_py</code> is not stored in the lifecourse, so it is derived: <code>wt</code>, halved for a simulant who died this year.',
+        6: 'Wrong: <code>year</code> is SHORT in the lifecourse (30 is 2030), so <code>year == 2030L</code> matches no row and everything below is empty. Only the tables (and the exposure summaries) use calendar years. Write <code>year == 30L</code>.',
+        7: 'Wrong: <code>wt</code> is the number of people a row stands for at the START of the year, so a population summed with it is about half the year\'s deaths too large. People, stocks and means are summed with <code>wt_py</code>.',
+        8: 'Right: events are summed with <code>wt</code>, and "new this year" is the packed value <code>%% 1000L == 1L</code>.',
+        9: 'Right: deaths are events, so <code>wt</code>; <code>all_cause_mrtl > 0</code> means died this year.',
+      },
+      explain: 'Three rules of the deck. <code>year</code> is short (<code>30L</code>) in the lifecourse and the summaries; only the tables and the exposure summaries use calendar years. <code>wt</code> counts EVENTS (deaths, new cases); <code>wt_py</code> counts populations, stocks and means, and its sum is the mid-year population. A condition column is packed: <code>%% 1000L == 1L</code> for new, <code>%% 1000L > 0L</code> for has it now. Reproduce a number the model publishes (the summary\'s <code>popsize</code> is the sum of <code>wt_py</code>) before you trust your own.',
+    },
+    {
+      id: 'd4-bug-iterations', deck: 4, topic: 'Reading the lifecourse', level: 3,
+      source: '04_model_outputs.qmd: "The lifecourse on disk", "Conditions are packed: decode before counting", "Reading the lifecourse yourself"',
+      title: 'Per iteration, then the median',
+      type: 'bug',
+      prompt: 'This code should give the <b>median across the five iterations</b> of the number of people with anxiety or depression (<code>andep</code>) in 2030, in the baseline. The design has <code>num_chunks: 2</code>. Two lines are wrong. Click them.',
+      code: [
+        'library(data.table)',
+        'od <- IMPACTncd$design$sim_prm$output_dir',
+        'num_chunks <- 2L',
+        'read_iteration <- function(m) {',
+        '  chunks <- (m - 1L) * num_chunks + seq_len(num_chunks)',
+        '  files <- file.path(od, sprintf("lifecourse/mc=%d/scenario=sc0/%d_lifecourse.parquet", m, chunks))',
+        '  rbindlist(lapply(files, CKutils::read_parquet_dt))',
+        '}',
+        'lc <- rbindlist(lapply(1:5, read_iteration))',
+        'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]',
+        'now <- lc[year == 30L & andep_prvl > 0L]',
+        'people <- now[, .(people = sum(wt_py))]',
+        'median(people$people)',
+      ].join('\n'),
+      bad: [11, 12],
+      hints: ['One line tests "has the condition" the way the deck says never to; one adds iterations together.'],
+      why: {
+        1: 'Loads data.table, for <code>[</code>, <code>:=</code> and <code>rbindlist()</code>.',
+        2: 'The folder the run wrote to is the design\'s <code>output_dir</code>.',
+        3: 'The design\'s <code>num_chunks</code>: an iteration is this many chunks.',
+        4: 'A function that reads all the chunks of iteration <code>m</code>.',
+        5: 'Right: iteration <i>m</i> holds chunks (<i>m</i> - 1) x <code>num_chunks</code> + 1 ... <i>m</i> x <code>num_chunks</code>. Iteration 3 holds chunks 5 and 6, not chunks 1 and 2.',
+        6: 'The path of each chunk: <code>mc=</code> is the iteration and the file name starts with the chunk number.',
+        7: 'Reads and stacks the chunks of one iteration.',
+        8: 'Closes the function.',
+        9: 'Reads every iteration. The column <code>mc</code> of a lifecourse file is the iteration, so the rows still tell the iterations apart.',
+        10: 'Right: <code>wt_py</code> is not stored, so it is derived, and a stock is summed with it.',
+        11: 'Wrong: <code>andep_prvl > 0</code> also counts the people with value 1000 or 2000, who had anxiety or depression and are cured. Anxiety and depression remits, so the over-count can be large. "Has it now" is <code>andep_prvl %% 1000L > 0L</code>.',
+        12: 'Wrong: with no <code>keyby = mc</code> this adds the five iterations together, as if they were more people: about five times the population, and one number where the next line needs one number per iteration. Aggregate per iteration: <code>now[, .(people = sum(wt_py)), keyby = mc]</code>.',
+        13: 'Right, once line 12 gives one row per iteration: each iteration is one possible world, and the quantiles are taken across them.',
+      },
+      explain: 'The rules of the deck: decode a condition with <code>%% 1000L</code> (<code>v > 0</code> counts the cured, and the conditions that remit show it most); sum <code>wt_py</code> for a stock; <b>aggregate per iteration</b>, with <code>mc</code> as the key, and take quantiles across the iterations afterwards. Never pool iterations as if they were more people. Reading the chunks of an iteration follows from <code>ceiling(chunk / num_chunks)</code>: iteration <i>m</i> holds chunks (<i>m</i> - 1) x <code>num_chunks</code> + 1 ... <i>m</i> x <code>num_chunks</code>.',
+    },
+  );
+})();
+</script>
+<script>
+/* src/bank_deck4b.js */
+// docs/user_docs/slides/exercises/src/bank_deck4b.js -- the exercises for deck 4 (04_model_outputs.qmd: the model's outputs), second
+// half: from the lifecourse to the summaries (part D: the two weights, what each summary holds, the recorded and the latent state, the
+// exposure summaries), the tables (part E: file names, change tables, strata, contrasts per iteration, QALYs, costs and cost-effectiveness,
+// equity) and your own columns and the common mistakes (part F). (The first half, bank_deck4.js, covers the output folder, the settings
+// that shape the outputs and the lifecourse.)
+// Format: README.md, "Writing an exercise". Graded by tests/run_tests.js (bank).
+//
+// Facts come from the deck (slides and speaker notes) and, for an exact default or argument, from the guides it cites
+// (docs/user_docs/sim_design_settings.md section 14, docs/dev_notes/outputs_and_tables.md, the vignettes understanding_model_outputs and
+// custom-scenario-columns) and the package source (R/Simulation_class_summaries.R, R/Simulation_class_tables.R, R/lifecourse_writer.R).
+// The deck's own run is a tiny illustration: no exercise has one of its results as its answer. Each exercise rests on a RULE, and the
+// numbers in the prompts are invented. Each exercise names its slide in `source`.
+globalThis.EXERCISES = globalThis.EXERCISES || [];
+globalThis.EXERCISES.push(
+
+  // ---------------------------------------------------------------------------------------------------------------------------
+  // D. The summaries
+  // ---------------------------------------------------------------------------------------------------------------------------
+  {
+    id: 'd4-smry-popsize', deck: 4, topic: 'The summaries', level: 1,
+    source: '04_model_outputs.qmd: "Two weights for two kinds of count"; "The summaries are the lifecourse, summed"; docs/dev_notes/outputs_and_tables.md, "The summaries\' two weights"',
+    title: 'The population of a stratum',
+    type: 'number', answer: 320, tol: 0, unit: 'people',
+    prompt: 'A stratum of the lifecourse (one iteration, one year) has four rows, one per simulant, with <code>wt</code> of 120, 100, 80 and 60. The simulant whose <code>wt</code> is 80 dies this year (<code>all_cause_mrtl > 0</code>); the other three live. What is the stratum\'s <code>popsize</code> in the summaries?',
+    wrong: [
+      { value: 360, why: 'That is <code>sum(wt)</code>, the start-of-year weights. A simulant who dies this year then counts as a whole person-year, not as the part of the year they lived: the slip of "summing <code>wt</code> for a population".' },
+      { value: 280, why: 'Dropping the simulant who died leaves out the half-year they lived. Their row stays in the sum, at half its weight.' },
+      { value: 80, why: 'That is the stratum\'s deaths (<code>sum(wt[all_cause_mrtl > 0])</code>), an event. <code>popsize</code> is the person-years.' },
+    ],
+    hints: ['<code>wt_py = wt x (1 - 0.5 x died this year)</code>, and <code>popsize</code> is the sum of <code>wt_py</code>.'],
+    explain: '<code>popsize</code> sums <code>wt_py</code>: 120 + 100 + 80 x (1 - 1/2) + 60 = 320. The three living rows count in full; the row of the simulant who died counts for the half-year they lived. Summing <code>wt</code> instead gives 360, too many by half the weight of the year\'s deaths (half of 80 is 40).',
+  },
+  {
+    id: 'd4-smry-recorded', deck: 4, topic: 'The summaries', level: 2,
+    source: '04_model_outputs.qmd: "The conditions: prvl, incd, dgns" (slide and speaker notes); docs/dev_notes/outputs_and_tables.md (the dgns summary and the costs)',
+    title: 'Recorded or latent?',
+    type: 'multi',
+    prompt: 'The lifecourse holds each condition twice: <code>&lt;d&gt;_prvl</code>, the <b>latent</b> state (the model\'s truth), and <code>&lt;d&gt;_dgns</code>, the <b>recorded</b> state. In a run of the shipped design, with <code>pandemic_disruption</code> on from 2020, the two differ from 2020. Which outputs follow the RECORDED state?',
+    options: [
+      { text: 'The healthcare costs (<code>healthcare_cost</code> in the <code>costs</code> summary)', correct: true, why: 'Healthcare costs are built from the recorded state, <code>&lt;d&gt;_dgns</code>, not from the latent one.' },
+      { text: 'The <code>dgns</code> summary (<code>chd_dx_prvl</code>, <code>chd_missed</code>, <code>chd_late_dx</code>, ...)', correct: true, why: 'It is the recorded state by definition: ten measures per condition (recorded prevalence and diagnoses, the missed stock, late diagnoses by delay, deaths while pending, ...).' },
+      { text: 'The <code>prvl</code> summary', correct: false, why: 'It stays latent: the people who have the condition, whether or not it is recorded. The recorded count is in the <code>dgns</code> summary.' },
+      { text: 'The <code>incd</code> summary', correct: false, why: 'It stays latent too: the first year of a latent spell, not the year of its recording.' },
+      { text: 'Social care and informal care costs', correct: false, why: 'They follow the latent state, <code>&lt;d&gt;_prvl</code>: a person needs care whether or not their condition has been recorded.' },
+      { text: 'Productivity (<code>economic_output</code> in the costs tables)', correct: false, why: 'Productivity follows the latent state, with social and informal care.' },
+    ],
+    hints: ['One cost follows the recorded state, and one summary is the recorded state itself: its name is <code>dgns</code>. The others stay latent.'],
+    explain: 'The <code>prvl</code> and <code>incd</code> summaries stay <b>latent</b> (the model\'s truth). The <code>dgns</code> summary is the <b>recorded</b> state, and healthcare costs follow it; social care, informal care and productivity follow the latent state. Without the <code>pandemic_disruption</code> setting (and before 2020 in any case) every diagnosis probability is 1, so recorded equals latent: the <code>dgns</code> measures equal the latent ones and <code>missed</code>, <code>late_dx</code> and <code>dth_pending</code> are 0. The shipped design has the setting on, so from 2020 the two differ.',
+  },
+  {
+    id: 'd4-smry-hand', deck: 4, topic: 'The summaries', level: 2,
+    source: '04_model_outputs.qmd: "The summaries are the lifecourse, summed"; "Two weights for two kinds of count"; "What each summary holds"; docs/dev_notes/outputs_and_tables.md, "The summaries\' two weights"',
+    title: 'Reproduce a summary by hand',
+    type: 'multi',
+    prompt: 'You have read one iteration\'s lifecourse into <code>lc</code> (<code>year</code> is the short year) and added <code>lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]</code>. For one year, with every stratum added up, which of these lines give the same number as the summaries? (Depression, <code>andep</code>, is one of the conditions that can remit and come back.)',
+    options: [
+      { text: '<code>sum(wt_py)</code>, for <code>popsize</code>', correct: true, why: 'The summaries\' <code>popsize</code> is the person-years, the sum of <code>wt_py</code>: ONS\'s mid-year population.' },
+      { text: '<code>sum(wt_py[andep_prvl %% 1000L > 0L])</code>, for <code>andep_prvl</code> in the <code>prvl</code> summary', correct: true, why: 'People who have it NOW are a stock: the person-years, with the packed value decoded first (<code>%% 1000L</code>), the test the summary applies to every <code>_prvl</code> column.' },
+      { text: '<code>sum(wt[andep_prvl %% 1000L == 1L])</code>, for <code>andep_incd</code> in the <code>incd</code> summary', correct: true, why: 'A new spell is an event, so the weight is <code>wt</code>, and the test is a decoded value of exactly 1. A second spell (1001) counts again.' },
+      { text: '<code>sum(wt[all_cause_mrtl > 0L])</code>, for the deaths of the <code>mrtl</code> summary', correct: true, why: 'Deaths are events, summed with <code>wt</code>. <code>all_cause_mrtl</code> is 0 for the living and the cause\'s code in the year of death, so <code>> 0</code> picks the deaths.' },
+      { text: '<code>sum(wt)</code>, for <code>popsize</code>', correct: false, why: 'The start-of-year weight counts a simulant who dies this year as a whole person-year, so it overstates the population by about half the year\'s deaths. A population takes <code>wt_py</code>.' },
+      { text: '<code>sum(wt_py[andep_prvl > 0L])</code>, for <code>andep_prvl</code>', correct: false, why: 'The right weight, the wrong test: a packed value of 1000 is a completed spell, a person who is cured and not ill now, and <code>> 0</code> counts them as ill. Decode first: <code>%% 1000L > 0L</code>.' },
+      { text: '<code>sum(wt_py[andep_prvl %% 1000L == 1L])</code>, for <code>andep_incd</code>', correct: false, why: 'The right test, the wrong weight: new cases are events and take <code>wt</code>. With <code>wt_py</code> a simulant who dies in the year they fall ill would count for half.' },
+      { text: '<code>sum(wt_py[all_cause_mrtl > 0L])</code>, for the deaths', correct: false, why: 'This halves every death: the death-year row\'s <code>wt_py</code> is half its <code>wt</code>. The summary\'s deaths are twice this figure.' },
+    ],
+    hints: [
+      'Events (new cases, deaths) take <code>wt</code>; populations and stocks take <code>wt_py</code>.',
+      'A packed value: "has it now" is <code>%% 1000L > 0L</code>; "new this year" is <code>%% 1000L == 1L</code>.',
+    ],
+    explain: 'The summaries are the lifecourse, summed with two weights. <b>Events</b> (new cases, deaths) take <code>wt</code>, the people a row stands for at the start of the year. <b>Stocks and populations</b> (<code>popsize</code>, the people with a condition) take <code>wt_py</code> = <code>wt x (1 - 1/2 x died this year)</code>. Conditions are packed, so "has it now" is <code>%% 1000L > 0L</code> and "new this year" is <code>%% 1000L == 1L</code>. The deck makes the same four checks for CHD (population, people with CHD, new CHD cases, deaths) against the published summaries, and they agree to rounding error: reproduce a number the model publishes before you compute your own.',
+  },
+  {
+    id: 'd4-smry-xps', deck: 4, topic: 'The summaries', level: 2,
+    source: '04_model_outputs.qmd: "xps/: the exposure summaries"; docs/user_docs/sim_design_settings.md, section 14 (export_xps, exposures_for_output); R/lifecourse_writer.R, .xps_tables()',
+    title: 'Reading the exposure summaries',
+    type: 'multi',
+    prompt: 'You want the national mean BMI by year, and the share of current smokers, from the <code>xps20</code> exposure summaries (<code>xps/xps20/mc=&lt;m&gt;/scenario=&lt;s&gt;/&lt;chunk&gt;_xps20.parquet/part-0.parquet</code>). Which statements are right?',
+    options: [
+      { text: 'Read the folder whole, <code>CKutils::read_parquet_dt(file.path(od, "xps", "xps20"))</code>: its <code>mc</code> is then the iteration.', correct: true, why: 'Yes. Read as a folder, <code>mc</code> comes from the <code>mc=</code> folder name, which is the iteration. The tables are made this way.' },
+      { text: 'Read one file and use its <code>mc</code> column as the iteration.', correct: false, why: 'Inside one file <code>mc</code> is the CHUNK (the exposure summaries are written one file per chunk). Iterations and chunks would be mixed. Read the folder.' },
+      { text: 'For a national figure keep the rows with <code>sex == "All" &amp; qimd == "All" &amp; agegrp20 == "All"</code>: every margin is in the file as well, marked <code>All</code>.', correct: true, why: 'Yes. The file holds the cells AND all their margins, marked <code>All</code>; the all-<code>All</code> row is a chunk\'s national mean (average the chunks of an iteration, as the tables do).' },
+      { text: 'Take the mean of <code>bmi_curr_xps</code> over all the rows of a year: each row is one stratum, so that is the national mean.', correct: false, why: 'The rows are the cells and their margins together, so that is a mean of means with margins and cells mixed. Filter the margins you need.' },
+      { text: 'Filter the year with <code>year == 2030L</code>: these files carry calendar years.', correct: true, why: 'Yes: unlike the lifecourse and the summaries (short years, 30), the exposure summaries and the tables carry calendar years.' },
+      { text: 'Filter the year with <code>year == 30L</code>, as in the lifecourse and the summaries.', correct: false, why: 'That returns no rows here: the exposure files hold 2030, not 30.' },
+      { text: 'The mean of <code>smok_active_curr_xps</code> is the share of current smokers.', correct: true, why: 'Yes. Smoking status is not averaged as a number: it comes as two 1/0 indicators, <code>smok_never_curr_xps</code> and <code>smok_active_curr_xps</code>, and the mean of an indicator is a share.' },
+    ],
+    hints: ['Three traps in one slide: what <code>mc</code> means in a file, the <code>All</code> margins, and the calendar year.'],
+    explain: 'The exposure summaries are separate from <code>summaries/</code>: one file per chunk under <code>xps/xps20</code> (20-year age groups, sex and deprivation quintile) and <code>xps/xps5</code> (ESP-standardised). They are means over person-years, with every margin included and marked <code>All</code>, so filter <code>All</code> for a total. Read one file and <code>mc</code> is the chunk; read the folder whole and <code>mc</code> is the iteration. The years are calendar years. Smoking status appears as the shares <code>smok_never_curr_xps</code> and <code>smok_active_curr_xps</code>; the smoking quantities (pack-years, duration, ...) are <code>NA</code> for never smokers, so their means are over ever smokers.',
+  },
+  {
+    id: 'd4-smry-hle', deck: 4, topic: 'The summaries', level: 3,
+    source: '04_model_outputs.qmd: "What each summary holds" (slide and speaker notes: hle); "Life expectancy tables: mean ages, not life tables"; docs/dev_notes/outputs_and_tables.md, "HLE is an age at onset"',
+    title: 'The mean age at first onset',
+    type: 'number', answer: 60, tol: 0.01, unit: 'years',
+    prompt: 'Two simulants, neither with a CMS condition on their first output row. Simulant A\'s first condition begins at age 50, remits, and a new one begins at age 66. Simulant B\'s first condition begins at age 70. Both rows carry the same <code>wt</code>. Suppose both first onsets fall in the same year, sex and deprivation decile, so they are in one cell of the summary. What mean age does <code>hle_1st_cond</code> report for these two?',
+    wrong: [
+      { value: 62, why: 'That counts the return: (50 + 66 + 70) / 3. A condition that comes back after remission is not a new onset, and each simulant counts once.' },
+      { value: 68, why: 'That is the mean of the LAST onsets, 66 and 70. The measure is the age at a simulant\'s FIRST onset.' },
+      { value: 58, why: 'That averages simulant A\'s two onsets (50 and 66) and leaves simulant B out.' },
+    ],
+    hints: ['Each simulant counts once, at the first onset.'],
+    explain: '<code>hle_1st_cond</code> is the weighted mean age at each simulant\'s <b>first</b> onset (the year their first CMS condition begins), counted once per simulant and weighted by <code>wt</code>, because an onset is an event: (50 + 70) / 2 = 60. A later return after remission (A\'s 66) is not a new onset, and a simulant who already had a condition on their first output row would be left out altogether, because the simulation did not observe their first onset. It is a mean age at an event, not a period life-table expectancy.',
+  },
+
+  // ---------------------------------------------------------------------------------------------------------------------------
+  // E. The tables: reading them
+  // ---------------------------------------------------------------------------------------------------------------------------
+  {
+    id: 'd4-tbl-filename', deck: 4, topic: 'Reading the tables', level: 1,
+    source: '04_model_outputs.qmd: "File names tell you what is inside"; vignette understanding_model_outputs (the table files)',
+    title: 'Decode a file name',
+    type: 'choice',
+    prompt: 'A colleague sends you <code>prevalence by year-sex-dimd (age standardised).csv</code>. What does the file hold?',
+    options: [
+      { text: 'Prevalence by year, sex and deprivation decile, with the age structure standardised to the 2013 European Standard Population', correct: true, why: 'The name reads <i>what</i> by <i>strata</i> (<i>population</i>). The bracket names the variables standardised over: here age, because sex and dimd are strata.' },
+      { text: 'Prevalence with one row per year only, standardised over sex, deprivation and age', correct: false, why: 'The strata are what follows "by": here year, sex and dimd, so there is a row for every combination. The bracket lists what is standardised OVER, never also a stratum.' },
+      { text: 'Prevalence scaled up to England\'s population, split by year, sex and decile', correct: false, why: 'Scaled-up counts (with <code>wt</code>) are the "(not standardised)" files. "Standardised" means the 2013 European Standard Population\'s weights (<code>wt_esp</code>).' },
+      { text: 'Prevalence discounted at the age-standardised rate, one file for each discount level', correct: false, why: 'Prevalence is a stock of people and is never discounted: its tables have no <code>discount</code> column. Where discounting applies (QALYs, costs) the levels are rows of a <code>discount</code> column, never part of a file name.' },
+    ],
+    hints: ['Read it as: what, by the strata, (the population).'],
+    explain: 'File names follow <code>&lt;what&gt; by &lt;strata&gt; (&lt;population&gt;).csv</code>. "(not standardised)" is scaled up to England\'s population (<code>wt</code>); a "standardised" bracket uses <code>wt_esp</code>, so every age group x sex x decile cell is weighted to the European Standard Population of its age group, and the make-up is the same in every scenario and year. The bracket names the variables standardised over, which differ between families: read the names from the folder; do not build them in code (some families also write <code>agegroup</code> for <code>agegrp</code>).',
+  },
+  {
+    id: 'd4-tbl-change', deck: 4, topic: 'Reading the tables', level: 1,
+    source: '04_model_outputs.qmd: "Change tables are ratios, not percentages"; docs/dev_notes/outputs_and_tables.md (the change tables)',
+    title: 'A relative change',
+    type: 'number', answer: 0.85, tol: 0.001, unit: '',
+    prompt: 'In <code>prevalence relative change by year (not standardised).csv</code> the base year is 2019 (<code>baseline_year_for_change_outputs</code>, the default). In one iteration a condition\'s prevalence is 0.080 in 2019 and 0.068 in 2030. What value does that iteration give for the relative change in 2030 (before the quantiles across iterations)?',
+    wrong: [
+      { value: 0.15, why: 'That is the fall as a fraction (1 - 0.85). The table holds the ratio itself, value in the year divided by value in the base year.' },
+      { value: -0.012, why: 'That is the ABSOLUTE change (0.068 - 0.080), the other change table. The relative change is a ratio.' },
+      { value: 85, why: 'The relative change is a ratio, not a percentage: it is 1 in the base year, not 100.' },
+      { value: 15, why: 'That is the percentage fall. The column holds the ratio, which is 1 in the base year.' },
+      { value: 1.176, why: 'That divides the base year by the year (0.080 / 0.068). The year is the numerator.' },
+    ],
+    hints: ['Relative change = value / value in the base year.'],
+    explain: 'A relative change is value / value in the base year, within each iteration: 0.068 / 0.080 = 0.85, which is <b>15% lower</b> than in 2019. It is exactly 1 in the base year; the absolute change table holds the difference (here -0.012) and is exactly 0 in the base year. Subtract 1 for the fractional change. Reading 0.85 as 0.85% is a 100-fold error. Both describe a trend within one scenario: for the effect of a policy use the contrast tables.',
+  },
+  {
+    id: 'd4-tbl-strata', deck: 4, topic: 'Reading the tables', level: 3,
+    source: '04_model_outputs.qmd: "Choosing the tables\' strata"; vignette understanding_model_outputs (strata); help of export_tables(), argument strata',
+    title: 'What does a strata element replace?',
+    type: 'choice',
+    prompt: 'You also want the main tables (the <code>ons</code> element, not standardised) by year and deprivation QUINTILE. <code>strata_for_output</code> in the design lists <code>dimd</code> but not <code>qimd</code>. You call <code>IMPACTncd$export_tables(strata = list(ons = list(c("year", "qimd"))))</code>. What does the call do for <code>ons</code>?',
+    options: [
+      { text: 'It replaces the whole element: in this call the main tables are made only by year-qimd, and every other element keeps its defaults', correct: true, why: 'Yes. The merge is by name and replaces the whole element. <code>qimd</code> is derived exactly from <code>dimd</code>, so it needs no entry in <code>strata_for_output</code>.' },
+      { text: 'It adds year-qimd to the defaults: the main tables are made by year, year-sex, year-dimd, year-agegrp, ... and year-qimd', correct: false, why: 'An element you name is replaced WHOLE, not extended. To keep the defaults you list them again and add year-qimd.' },
+      { text: 'It stops with an error: <code>qimd</code> is not a stratum of the summaries, so it must first be added to <code>strata_for_output</code> and the model run again', correct: false, why: '<code>qimd</code> is derived exactly from <code>dimd</code> (deciles 1-2 become quintile 1, and so on) whenever the summaries carry <code>dimd</code>: no new run is needed. The converse is impossible: deciles cannot be recovered from quintiles.' },
+      { text: 'It is silently ignored, and the main tables keep their defaults', correct: false, why: '<code>ons</code> is a valid element name, so it is used. (A misspelt name used to be ignored, leaving the family on its defaults; since 2026-11-26 it is an error that names the likely element.)' },
+    ],
+    hints: ['"The merge is by name and replaces the whole element."'],
+    explain: '<code>strata</code> is a list with one element per table family (<code>ons</code>, <code>esp</code>, <code>mrtl_ons</code>, <code>mrtl_esp</code>, <code>disease_char</code>, <code>xps_ons</code>, <code>xps_esp</code>, <code>le_ons</code>, <code>le_esp</code>, <code>equity</code>), each a list of stratum vectors with one table per entry. An element you leave out keeps its defaults in full; an element you name is replaced whole. To ADD year-qimd to the main tables, list the six defaults (year; year-sex; year-dimd; year-agegrp; year-agegrp-sex; year-agegrp-sex-dimd) again together with <code>c("year", "qimd")</code>. Note that <code>ons</code> also drives the cost-effectiveness tables.',
+  },
+  {
+    id: 'd4-eq-rules', deck: 4, topic: 'Reading the tables', level: 3,
+    source: '04_model_outputs.qmd: "Equity tables, briefly"; vignette understanding_model_outputs, "Equity slope index tables"',
+    title: 'Reading an equity table',
+    type: 'multi',
+    prompt: 'You read <code>equity cpp slope index by year (not standardised).csv</code> for a policy. For each disease and year it has rows of <code>type</code> <code>AEI_total</code>, <code>AEI_per100k</code>, <code>REI_rel</code> and <code>RII_ratio</code> (among others), each with <code>n_mc</code> and <code>p_pro_poor</code>. Which statements are right?',
+    options: [
+      { text: 'A positive index means pro-poor: the most deprived gain more.', correct: true, why: 'Yes. All the metrics are "goods", so the sign convention is pro-poor: positive is inequality-reducing, negative is pro-rich.' },
+      { text: 'Quote <code>p_pro_poor</code> from <code>AEI_total</code> or <code>AEI_per100k</code> only.', correct: true, why: 'Yes. These two are always defined and never drop a draw, so their <code>p_pro_poor</code> rests on the complete set.' },
+      { text: 'If <code>REI_rel</code> has <code>n_mc</code> 64 where <code>AEI_total</code> has 100, then 36 draws were dropped from the relative index and its <code>p_pro_poor</code> is biased upwards.', correct: true, why: 'Yes. The relative indices are <code>NA</code> unless the fitted benefit is positive, which removes draws with a steep pro-rich gradient, so what is left looks too pro-poor. This does not shrink with more draws.' },
+      { text: 'Decide the metric, disease, year and stratum you will report before you look at the tables.', correct: true, why: 'Yes. The tables are an exploratory grid of thousands of gradients: pre-specify what carries an equity claim and report it whatever it says.' },
+      { text: '<code>n_mc</code> is the number of iterations you ran, so it is the same in every row.', correct: false, why: '<code>n_mc</code> is the number of Monte Carlo draws a row\'s quantiles rest on. The relative indices can rest on fewer draws than the absolute ones, which is how a biased <code>p_pro_poor</code> shows.' },
+      { text: 'An <code>AEI_total</code> that is larger in 2043 than in 2030 for the same policy shows that its effect on inequality is growing.', correct: false, why: '<code>AEI_total</code> scales with the cumulative person-years, so it grows with the horizon even for an unchanged policy. Compare it only at a fixed reporting year, or use <code>AEI_per100k</code> or <code>REI_rel</code>.' },
+      { text: 'Report the largest pro-poor index of the grid: it shows what the policy can do for equity.', correct: false, why: 'That is selection on the maximum: with this many gradients an extreme index appears even when there is no real gradient.' },
+    ],
+    hints: ['Three of the rules are in the red box of the slide: which types to quote <code>p_pro_poor</code> from, what a smaller <code>n_mc</code> means, and pre-specifying what you report. The sign convention is in the text above the box.'],
+    explain: 'The equity tables ask how a benefit (cumulated CPP, CYPP, DPP, net QALYs) is spread across the deprivation deciles: a slope index fitted in each iteration, then quantiles. Positive means pro-poor. Three rules: quote <code>p_pro_poor</code> from <code>AEI_total</code> or <code>AEI_per100k</code> only; compare <code>n_mc</code> across types, because a relative index with a smaller <code>n_mc</code> dropped draws; and pre-specify the metric, disease, year and stratum. <code>AEI_total</code> is a hypothetical whole-population figure that scales with total person-years, so compare it only at a fixed year.',
+  },
+
+  // ---------------------------------------------------------------------------------------------------------------------------
+  // E. The tables: comparing scenarios
+  // ---------------------------------------------------------------------------------------------------------------------------
+  {
+    id: 'd4-cmp-cuml', deck: 4, topic: 'Comparing scenarios', level: 2,
+    source: '04_model_outputs.qmd: "Comparing scenarios: prevented or postponed"; help of export_tables(), argument baseline_year_for_change_outputs',
+    title: 'Cumulated cases prevented',
+    type: 'number', answer: 90, tol: 0, unit: 'cases',
+    prompt: 'You call <code>export_tables(baseline_year_for_change_outputs = 2025L)</code>. In one iteration the comparator <code>sc0</code> has 120, 130 and 140 new cases of a condition in 2025, 2026 and 2027, and the scenario has 95, 100 and 105. What does that iteration give for <code>cases prevented or postponed</code> in 2027 at <code>type</code> <code>cpp_cuml</code>?',
+    wrong: [
+      { value: 35, why: 'That is the year\'s value (<code>type</code> <code>cpp</code>: 140 - 105). The <code>cpp_cuml</code> row adds the years up from the base year.' },
+      { value: -90, why: 'The sign is reversed. <code>cpp</code> is comparator minus scenario, so a scenario with fewer cases gives a POSITIVE value: positive means prevented.' },
+      { value: 65, why: 'That adds only 2026 and 2027. The cumulation starts at the base year itself, 2025 (30 + 35 leaves out 25).' },
+    ],
+    hints: ['Per year: comparator minus scenario. Then add the years from the base year.'],
+    explain: 'Each year\'s contrast is comparator minus scenario: 120 - 95 = 25, 130 - 100 = 30, 140 - 105 = 35. The cumulated row adds the years from <code>baseline_year_for_change_outputs</code> (the base year included): 25 + 30 + 35 = 90. All of this is done within an iteration, and the quantiles are taken afterwards. Positive means prevented (the same sign for <code>cypp</code> and <code>dpp</code>); net QALYs and net costs are scenario minus comparator.',
+  },
+  {
+    id: 'd4-cmp-medians', deck: 4, topic: 'Comparing scenarios', level: 2,
+    source: '04_model_outputs.qmd: "Never subtract two medians"; "Common mistakes"',
+    title: 'Find the two wrong lines',
+    type: 'bug',
+    prompt: 'This code should give how many fewer people have type 2 diabetes in 2030 with the programme (<code>ndpp</code>) than in the baseline (<code>sc0</code>), from the <code>prvl</code> summary. Two lines are wrong. Click them.',
+    code: [
+      's <- CKutils::read_parquet_dt(file.path(od, "summaries/prvl_scaled_up"))',
+      's <- s[year == 2030L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]',
+      'prevented <- s[, .(med = median(t2dm)), keyby = scenario][, med[scenario == "sc0"] - med[scenario == "ndpp"]]',
+    ].join('\n'),
+    bad: [2, 3],
+    why: {
+      1: 'Reading the summary FOLDER whole gives every iteration and scenario at once; <code>mc</code> is the iteration and <code>scenario</code> is a column.',
+      2: 'The grouping and the sum are right: add the strata up within each iteration and scenario. But the summaries store SHORT years, so 2030 is <code>30L</code> (the tables and the exposure files use 2030). As written, this keeps no rows.',
+      3: 'Subtracting two medians. The same iteration of two scenarios shares its people, exposures and random numbers, so the difference within an iteration is precise; the median of a difference is not the difference of medians, and the intervals do not combine. <code>dcast()</code> to one column per scenario, subtract per <code>mc</code>, and take the quantiles of the differences.',
+    },
+    hints: ['One line is about the scale of the year, the other about the order of the two steps: difference first or quantile first?'],
+    explain: 'Two slips from the deck\'s list of common mistakes. The summaries (like the lifecourse) carry short years: <code>year == 30L</code>. And a contrast is made PER ITERATION and summarised afterwards: <code>dcast(s, mc + year ~ scenario, value.var = "t2dm")</code>, <code>d[, prevented := sc0 - ndpp]</code>, then the quantiles of <code>prevented</code> by year. A median across iterations is a fine summary of a LEVEL (the tables take quantiles of a level in the same way): it is subtracting two such medians that is wrong. For the standard contrasts the tables already do this: here, <code>case-years prevented or postponed</code> (the people with the condition, comparator minus scenario).',
+  },
+  {
+    id: 'd4-cmp-recipe', deck: 4, topic: 'Comparing scenarios', level: 2,
+    source: '04_model_outputs.qmd: "Never subtract two medians" (the code on the right)',
+    title: 'A contrast the tables lack',
+    type: 'order',
+    prompt: 'The tables do not have the contrast you need, so you go back to the summaries. Put the steps of the deck\'s recipe in order, from the first.',
+    items: [
+      'Read the whole summary folder: <code>s <- CKutils::read_parquet_dt(file.path(od, "summaries/prvl_scaled_up"))</code>',
+      'Add the strata up within each iteration, scenario and year: <code>s[, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario, year)]</code>',
+      'Spread the scenarios into one column each: <code>dcast(s, mc + year ~ scenario, value.var = "t2dm")</code>',
+      'Subtract the scenarios within each iteration: <code>d[, prevented := sc0 - ndpp]</code>',
+      'Take the quantiles of the differences across iterations, by year: <code>d[, as.list(quantile(prevented, c(0.5, 0.025, 0.975))), keyby = year]</code>',
+    ],
+    hints: ['The quantiles come last: they summarise the iterations, and the difference must already be made in each one.'],
+    explain: 'Read the summary, add the strata up per iteration (<code>mc</code>), scenario and year, <code>dcast()</code> to one column per scenario, subtract <b>per iteration</b>, and only then take the quantiles across iterations. Reversing the last two steps is "subtracting two medians": the intervals would not combine and the median of a difference is not the difference of medians.',
+  },
+
+  // ---------------------------------------------------------------------------------------------------------------------------
+  // E. The tables: QALYs, costs and cost-effectiveness
+  // ---------------------------------------------------------------------------------------------------------------------------
+  {
+    id: 'd4-cost-facts', deck: 4, topic: 'QALYs, costs and cost-effectiveness', level: 1,
+    source: '04_model_outputs.qmd: "QALYs, costs and healthcare activity"; "QALYs and costs: the discount, type and costs_type columns"; "Cost-effectiveness tables"; help of export_tables(), argument custom_costs_in_healthcare',
+    title: 'Cost types and perspectives',
+    type: 'multi',
+    prompt: 'Which statements about the costs tables and the cost-effectiveness perspectives are right?',
+    options: [
+      { text: '<code>total_cost</code> is healthcare + social care + informal care - economic output, so it can be negative.', correct: true, why: 'Yes. It is net of <code>economic_output</code> (value produced, not a cost): <code>indirect_cost</code> is social care + informal care - economic output.' },
+      { text: '<code>healthcare_pc_cost</code>, <code>healthcare_ae_cost</code>, <code>healthcare_op_cost</code>, <code>healthcare_apc_cost</code> and <code>healthcare_rx_cost</code> are parts of <code>healthcare_cost</code>.', correct: true, why: 'Yes (with the <code>hcucost</code> costing). Use <code>healthcare_cost</code> as the total; the five components only break it down. No cost-effectiveness perspective includes them.' },
+      { text: 'The <code>healthcare_socialcare</code> perspective (healthcare + social care) is NICE\'s reference case.', correct: true, why: 'Yes: the NHS and Personal Social Services perspective, usually the one to quote for a UK appraisal.' },
+      { text: 'The <code>societal</code> perspective is NICE\'s reference case, because it counts the most.', correct: false, why: 'The societal perspective adds informal care and productivity (and, by default, your own <code>_costs</code> columns) to the payer\'s costs: it is not the reference case. Quote <code>healthcare_socialcare</code> for a UK appraisal.' },
+      { text: '<code>total_cost</code> is <code>healthcare_cost</code> plus its five components plus social care plus informal care, minus economic output.', correct: false, why: 'The components are parts of <code>healthcare_cost</code>, which is already in the total. Adding them counts healthcare twice.' },
+      { text: 'A column of your own, such as <code>screening_costs</code>, joins all three perspectives automatically.', correct: false, why: 'Your own <code>_costs</code> columns always join the societal perspective; they join the two narrower ones only if you name them in <code>custom_costs_in_healthcare</code> (a payer\'s delivery cost belongs there, a productivity or out-of-pocket cost does not).' },
+      { text: 'Each discount level is written to a file of its own, so the file name tells you the level.', correct: false, why: 'The levels are blocks of ROWS in a <code>discount</code> column of the same file. Without a filter on <code>discount</code> you count QALYs and costs once for every level.' },
+    ],
+    hints: ['Think of what each total is made of, and whether a component is also in the total.'],
+    explain: 'The costs tables have one row per <code>costs_type</code>, discount level and <code>type</code>. <code>total_cost</code> (healthcare + social care + informal care - economic output) is net of economic output and can be negative; the five <code>healthcare_*_cost</code> components are parts of <code>healthcare_cost</code>. The cost-effectiveness tables come in three perspectives, one file each: <code>societal</code>, <code>healthcare</code> and <code>healthcare_socialcare</code>, NICE\'s reference case. Filter on both <code>discount</code> and <code>type</code>.',
+  },
+  {
+    id: 'd4-cost-bug', deck: 4, topic: 'QALYs, costs and cost-effectiveness', level: 2,
+    source: '04_model_outputs.qmd: "QALYs and costs: the discount, type and costs_type columns"; "Common mistakes"',
+    title: 'The healthcare cost of 2030',
+    type: 'bug',
+    prompt: 'You want the healthcare cost of the baseline in 2030, undiscounted, in &pound; million, from <code>costs by year (not standardised).csv</code>. The table has the columns <code>scenario</code>, <code>year</code>, <code>costs_type</code>, <code>discount</code>, <code>type</code> and the five <code>costs_&lt;quantile&gt;</code> columns. Two lines are wrong. Click them.',
+    code: [
+      'co <- fread(file.path(od, "tables", "costs by year (not standardised).csv"))',
+      'x  <- co[scenario == "sc0" & year == 2030L & type == "costs"]',
+      'hc <- x[costs_type %like% "^healthcare_", sum(`costs_50.0%`)]',
+      'hc / 1e6',
+    ].join('\n'),
+    bad: [2, 3],
+    why: {
+      1: 'A table is a plain CSV file, read with <code>fread()</code>, from <code>tables/</code>. The name is the one on disk (other families spell <code>agegroup</code>, so list the folder when in doubt).',
+      2: 'The year is right: the tables carry CALENDAR years (2030), and <code>type == "costs"</code> is the year\'s value (the other type is the cumulated <code>costs_cuml</code>). But there is no filter on <code>discount</code>: the table has one block of rows per discount level, so this keeps the 0% and the 3.5% rows. Add <code>discount == "0%"</code>.',
+      3: '<code>^healthcare_</code> matches <code>healthcare_cost</code> AND its five components (<code>healthcare_pc_cost</code>, <code>_ae_</code>, <code>_op_</code>, <code>_apc_</code>, <code>_rx_</code>), which are PARTS of it: summing them counts healthcare twice. Take the one row, <code>costs_type == "healthcare_cost"</code>.',
+      4: 'The costs are in pounds, so dividing by 1e6 gives &pound; million.',
+    },
+    hints: ['One line lacks a filter that every QALY and cost table needs; the other adds up rows that overlap.'],
+    explain: 'Two of the deck\'s common mistakes. A QALY or cost table has one block of rows per discount level (<code>0%</code>, <code>3.5%</code>) in a <code>discount</code> column: filter it, or you count twice. And the five <code>healthcare_*_cost</code> rows are parts of <code>healthcare_cost</code>: use <code>healthcare_cost</code> alone as the total. The corrected line: <code>co[scenario == "sc0" &amp; year == 2030L &amp; type == "costs" &amp; discount == "0%" &amp; costs_type == "healthcare_cost", `costs_50.0%`]</code>.',
+  },
+  {
+    id: 'd4-cea-nmb', deck: 4, topic: 'QALYs, costs and cost-effectiveness', level: 2,
+    source: '04_model_outputs.qmd: "Cost-effectiveness tables"; help of export_tables(), argument wtp (R/Simulation_class_tables.R)',
+    title: 'The net monetary benefit',
+    type: 'number', answer: 1000000, tol: 0, unit: 'GBP',
+    prompt: 'In one iteration, at one discount level and year, a scenario has gained <code>dQALYs_cuml</code> = 100 QALYs and has cost <code>dCosts_cuml</code> = &pound;1.5 million more than the comparator (both scenario minus comparator, cumulated from the base year). What is <code>NMB_at_wtp_25000</code>, in &pound;?',
+    wrong: [
+      { value: -1000000, why: 'The sign is reversed: that is dCosts_cuml - wtp x dQALYs_cuml. The net monetary benefit is the value of the QALYs gained less the extra cost.' },
+      { value: 2500000, why: 'That is the value of the QALYs alone, 25,000 x 100. The extra cost of &pound;1.5 million has to be taken off.' },
+      { value: 15000, why: 'That is the ICER, dCosts_cuml / dQALYs_cuml, in &pound; per QALY. The net monetary benefit is a sum of money, not a ratio.' },
+      { value: 4000000, why: 'The cost is subtracted, not added: more spending lowers the net benefit.' },
+    ],
+    hints: ['<code>NMB_at_wtp_25000</code> = 25,000 x <code>dQALYs_cuml</code> - <code>dCosts_cuml</code>.'],
+    explain: '<code>NMB_at_wtp_&lt;wtp&gt;</code> = wtp x <code>dQALYs_cuml</code> - <code>dCosts_cuml</code> = 25,000 x 100 - 1,500,000 = &pound;1,000,000. The ICER is <code>dCosts_cuml</code> / <code>dQALYs_cuml</code> = &pound;15,000 per QALY, below the threshold, so the benefit is positive. The threshold is never discounted; <code>wtp</code> is crossed with the discount levels (the defaults, 2 thresholds x 2 levels, give 4 NMB rows per cell), so filter on both <code>discount</code> and <code>type</code>. The figure is made per iteration; the table then takes quantiles across iterations.',
+  },
+
+  // ---------------------------------------------------------------------------------------------------------------------------
+  // F. Your own columns; the common mistakes
+  // ---------------------------------------------------------------------------------------------------------------------------
+  {
+    id: 'd4-stale-export', deck: 4, topic: 'Your own columns and re-exporting', level: 2,
+    source: '04_model_outputs.qmd: "Common mistakes" (exporting again after re-running a scenario); help of export_summaries(), "Incremental export"',
+    title: 'Re-running a scenario under its name',
+    type: 'choice',
+    prompt: 'You found a mistake in the function of scenario <code>sc1</code>, fixed it, and re-ran <code>sc1</code> under the same name; the baseline and the design are unchanged. You then call <code>IMPACTncd$export_summaries()</code> and <code>IMPACTncd$export_tables()</code>. What do the new tables show?',
+    options: [
+      { text: 'The OLD <code>sc1</code>: the same scenarios are in the summaries, so they count as complete and nothing is re-exported', correct: true, why: 'Yes. The export judges completeness by which scenarios the summaries hold, so it cannot see a re-run under the same name. Call <code>del_summaries()</code> first, then export again.' },
+      { text: 'The new <code>sc1</code>: the export compares the lifecourse with the summaries and rewrites what changed', correct: false, why: 'It does not compare content or dates. After a re-run under the same name, or a change of design, inputs or code with the same scenarios, the summaries are stale without the export knowing.' },
+      { text: 'An error: the export refuses to overwrite summaries whose lifecourse has changed', correct: false, why: 'It refuses only in other cases: a summarised scenario\'s lifecourse has been deleted, a summary file cannot be read, or the age columns differ. A re-run under the same name is not detected.' },
+      { text: 'The new <code>sc1</code> only: the export re-exports the scenario that was run last', correct: false, why: 'It has no notion of "run last". An iteration is exported unless the summaries already hold every scenario of its lifecourse.' },
+    ],
+    hints: ['What does the export look at to decide that an iteration is already summarised?'],
+    explain: '<code>export_summaries()</code> exports an iteration unless, for every requested type, its summaries already hold every scenario of its lifecourse. That picks up a new scenario, new iterations or a new type, but not a summary that is stale although its scenario set is unchanged. After re-running a scenario under its name, or changing the design, the inputs or the code, call <code>del_summaries()</code>, then <code>export_summaries()</code> and <code>export_tables()</code>. Most of the common mistakes are silent: the numbers look plausible.',
+  },
+  {
+    id: 'd4-own-bug', deck: 4, topic: 'Your own columns and re-exporting', level: 3,
+    source: '04_model_outputs.qmd: "Your own columns reach the outputs"; vignette custom-scenario-columns, "Tips and gotchas"; docs/user_docs/scenarios.md section 7.2',
+    title: 'Your own columns, lost',
+    type: 'bug',
+    prompt: 'You test a programme with a counter column (<code>ndpp_years_prvl</code>) and a continuous column (<code>sbp_excess_contd</code>), and you want both in the summaries and the tables. The baseline is <code>sc0</code> and the programme is <code>sc1</code>. Two lines are wrong. Click them.',
+    code: [
+      'IMPACTncd$clear_scenario()$run(1:5, multicore = TRUE, "sc0")',
+      'IMPACTncd$update_scenario(function(sp, yr, rows) {',
+      '  if (yr >= 25L) xps_set(sp, rows, "sbp", sp$pop$sbp_curr_xps[rows] * 0.9)',
+      '  sp$pop[rows, ndpp_years_prvl := 0L]',
+      '  sp$pop[rows, sbp_excess_contd := pmax(0, sbp_curr_xps - 130)]',
+      '})',
+      'IMPACTncd$run(1:5, multicore = TRUE, "sc1")',
+      'IMPACTncd$export_summaries(multicore = TRUE)',
+    ].join('\n'),
+    bad: [1, 8],
+    why: {
+      1: 'The baseline runs with no scenario function, so <code>sc0</code> has none of your columns. <code>export_summaries()</code> takes the column set from the FIRST scenario folder in byte order (<code>sc0</code> sorts before <code>sc1</code>) and does not unify schemas, so the columns of <code>sc1</code> would be in no summary. Create the same columns in every scenario, the baseline included, from the first call: the counter at <code>0L</code>, and the continuous column by the same formula as in <code>sc1</code> (<code>pmax(0, sbp_curr_xps - 130)</code>, as the baseline of the vignette <code>custom-scenario-columns</code> does; a 0 would make the baseline look free of excess).',
+      2: 'The scenario function for <code>sc1</code>, called every year for each chunk.',
+      3: 'Right: the exposure is changed with <code>xps_set()</code> on this year\'s <code>rows</code>, from 2025 on (<code>yr</code> is the short year). It comes first, so the columns below are computed from the changed SBP.',
+      4: 'Right: the counter is reset on this year\'s <code>rows</code> in every call, which creates the column from the first (warm-up) call; it is an integer (<code>0L</code>), as a <code>_prvl</code> counter must be. (A real programme would then carry last year\'s value with <code>carry_prev()</code>.)',
+      5: 'Right: a <code>_contd</code> column is a quantity, so a double, created in every call. It is computed AFTER <code>xps_set()</code>, so it measures the SBP the programme leaves; computed before, it would measure the untreated SBP and the programme could never show an effect on it. Its suffix sends it to the <code>contd</code> summary and the continuous outcome tables.',
+      6: 'This closes the function.',
+      7: 'Right: the scenario is run under its own name, after its function was set.',
+      8: 'The default <code>type</code> of <code>export_summaries()</code> has 14 types and <code>contd</code> is not one of them: it is opt-in. Pass <code>type = c(&lt;the defaults&gt;, "contd")</code>, or there will be no <code>contd</code> summary and no continuous outcome table.',
+    },
+    hints: ['One line is about what the baseline must do, the other about what the export must be asked for.'],
+    explain: 'A custom column reaches the outputs through its suffix: <code>_prvl</code> drives the <code>prvl</code> and <code>incd</code> summaries, <code>_costs</code> the <code>costs</code> summary, and <code>_contd</code> the <code>contd</code> summary, but only if you ask for it with <code>type = c(..., "contd")</code>. Create the same columns in every scenario, the baseline included, from the first call (counters and costs at 0, a measured quantity by the same formula as in the programme); otherwise the summaries can drop them. Compute a measured column AFTER the exposure change it is meant to measure. Also keep <code>wt</code> out of the column names.',
+  },
+);
+</script>
+<script>
+/* src/bank_deck4c.js */
+// docs/user_docs/slides/exercises/src/bank_deck4c.js -- the exercises for deck 4 (04_model_outputs.qmd: the model's outputs) that
+// ask for R: code that reads the outputs (type 'code', mode 'analysis'), run on the PRACTICE OUTPUTS (src/mockoutputs.js:
+// one lifecourse chunk, a prevalence summary of five iterations and two scenarios, a QALY table and a cost table, with the real
+// outputs' folders, columns and types) and compared with a model answer's RESULT. Format: README.md, "Writing an exercise".
+// Graded by tests/run_tests.js (bank); every answer listed here is also run in R by tests/make_analysis_corpus.R.
+// `data` names the tables loaded for the trainee (variable: table); `reads` the ones the code reads itself. A wrong answer with
+// a `why` is recognised by its result, and the page shows the why.
+globalThis.EXERCISES = globalThis.EXERCISES || [];
+globalThis.EXERCISES.push(
+  {
+    id: 'd4-a-read-simulants', deck: 4, topic: 'Reading the outputs in R', level: 1,
+    source: '04_model_outputs.qmd: "The lifecourse on disk", "Reading the lifecourse yourself" and "The columns, by family"',
+    title: 'Read a lifecourse chunk and count its simulants',
+    type: 'code', mode: 'analysis', data: {}, reads: ['lifecourse'],
+    prompt: '<p>Read the lifecourse of <b>iteration 1</b> of <code>sc0</code>, <b>chunk 1</b>, from the practice output folder <code>od</code>, as the deck does, and give the <b>number of simulants</b> in it (not the number of rows).</p>',
+    starter: 'lc <- \n',
+    solution: 'lc <- CKutils::read_parquet_dt(file.path(od, "lifecourse/mc=1/scenario=sc0/1_lifecourse.parquet"))\nlength(unique(lc$pid))',
+    hints: ['The path is <code>lifecourse/mc=&lt;iteration&gt;/scenario=&lt;scenario&gt;/&lt;chunk&gt;_lifecourse.parquet</code> under <code>od</code>.', 'A simulant has one row per year: count the distinct <code>pid</code>s, or the rows marked <code>pid_mrk</code>.'],
+    explain: 'The lifecourse is partitioned by iteration and scenario, one parquet folder per chunk, and <code>CKutils::read_parquet_dt()</code> reads one chunk (its <code>year</code> comes back from the folder names). A simulant has a row in every year they are in the model, so <code>nrow(lc)</code> counts person-years; <code>uniqueN(lc$pid)</code>, <code>length(unique(lc$pid))</code> or <code>lc[pid_mrk == TRUE, .N]</code> (the first-row marker) count simulants. (The practice chunk has 30 simulants.)',
+    tests: {
+      pass: ['lc <- CKutils::read_parquet_dt(file.path(od, "lifecourse/mc=1/scenario=sc0/1_lifecourse.parquet"))\nlc[pid_mrk == TRUE, .N]',
+             'lc <- CKutils::read_parquet_dt(file.path(od, "lifecourse", "mc=1", "scenario=sc0", "1_lifecourse.parquet"))\nuniqueN(lc$pid)'],
+      fail: [
+        { code: 'lc <- CKutils::read_parquet_dt(file.path(od, "lifecourse/mc=1/scenario=sc0/1_lifecourse.parquet"))\nnrow(lc)', expect: ['diff'], why: '<code>nrow(lc)</code> counts ROWS: a simulant has one row per year they are in the model (here up to five), so this is person-years, not people. Count the distinct <code>pid</code>s.' },
+        { code: 'lc <- CKutils::read_parquet_dt(file.path(od, "lifecourse/sc0/mc=1/1_lifecourse.parquet"))\nuniqueN(lc$pid)', expect: ['run:the practice outputs keep one chunk'] },
+        { code: 'lc <- CKutils::read_parquet_dt("lifecourse/mc=1/scenario=sc0/1_lifecourse.parquet")\nuniqueN(lc$pid)', expect: ['run:is not in the practice output folder'] },
+      ],
+    },
+  },
+  {
+    id: 'd4-a-population', deck: 4, topic: 'Reading the outputs in R', level: 1,
+    source: '04_model_outputs.qmd: "Two weights for two kinds of count" and "Reading the lifecourse yourself"',
+    title: 'The population in 2030',
+    type: 'code', mode: 'analysis', data: { lc: 'lifecourse' },
+    prompt: '<p><code>lc</code> is a lifecourse chunk. Give the <b>population of 2030</b> that it stands for, counted as ONS counts a mid-year population (one number).</p>',
+    starter: '',
+    solution: 'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]\nlc[year == 30L, sum(wt_py)]',
+    hints: ['A population is a stock: which of the two weights is it summed with?', '<code>wt_py</code> is not stored: <code>wt * (1 - 0.5 * (all_cause_mrtl > 0L))</code>.', '<code>year</code> is short in the lifecourse.'],
+    explain: '<code>wt</code> is the people a row stands for at the START of the year; <code>wt_py = wt x (1 - 1/2 x died this year)</code> the person-years, whose sum is ONS\'s mid-year population. Populations, stocks and means are summed with <code>wt_py</code>, events (deaths, new cases) with <code>wt</code>. Summing <code>wt</code> overstates a population by about half the year\'s deaths. And the lifecourse\'s <code>year</code> is short: 2030 is <code>30L</code>. One chunk is only part of the population: each chunk\'s weights are divided by <code>num_chunks</code>, so the chunks of an iteration add up to England\'s population (sim_design_settings.md, <code>num_chunks</code>).',
+    tests: {
+      pass: ['lc[year == 30L, sum(wt * (1 - 0.5 * (all_cause_mrtl > 0L)))]', 'lc[year == 30L, sum(wt) - 0.5 * sum(wt[all_cause_mrtl > 0L])]'],
+      fail: [
+        { code: 'lc[year == 30L, sum(wt)]', expect: ['diff'], why: '<code>wt</code> is the start-of-year weight: summed, it counts everyone who died in 2030 for the whole year, about half the year\'s deaths too many. A population is summed with the person-years weight, <code>wt_py = wt * (1 - 0.5 * (all_cause_mrtl > 0L))</code>.' },
+        { code: 'lc[year == 30L, .N]', expect: ['diff'], why: '<code>.N</code> counts ROWS. Each row stands for many people (its weight): a population is a sum of weights, never a count of rows.' },
+        { code: 'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]\nlc[year == 2030L, sum(wt_py)]', expect: ['a-year-scale'], why: 'No row has <code>year == 2030L</code>: in the lifecourse and the summaries the year is SHORT (2030 is <code>30L</code>), so the sum of nothing is 0. Only the tables use calendar years.' },
+      ],
+    },
+  },
+  {
+    id: 'd4-a-andep-now', deck: 4, topic: 'Reading the outputs in R', level: 2,
+    source: '04_model_outputs.qmd: "Conditions are packed: decode before counting", "Two weights for two kinds of count" and "Reading the lifecourse yourself"',
+    title: 'People with anxiety or depression now, by sex',
+    type: 'code', mode: 'analysis', data: { lc: 'lifecourse' },
+    prompt: '<p>From <code>lc</code>: in <b>2030</b>, how many people (weighted) <b>have anxiety or depression now</b> (<code>andep_prvl</code>), <b>by sex</b>? One row per sex.</p><p class="small">andep remits and recurs, so its packed values include 1000s and 2000s.</p>',
+    starter: '',
+    solution: 'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]\nlc[year == 30L, .(andep = sum(wt_py[andep_prvl %% 1000L > 0L])), keyby = sex]',
+    hints: ['"Has it now" is not <code>andep_prvl &gt; 0</code>: what does 1000 mean?', 'People with a condition are a stock: <code>wt_py</code>.', 'Group with <code>keyby = sex</code> (or <code>by</code>).'],
+    explain: 'A condition column is packed: prior spells x 1000 + the current duration, so <code>1000</code> is someone cured once and <code>2000</code> twice. "Has it now" is <code>andep_prvl %% 1000L &gt; 0L</code>; <code>&gt; 0L</code> also counts the cured, a large overcount for a condition that remits. People with a condition are a stock, summed with <code>wt_py</code>. This is exactly how the <code>prvl</code> summary counts them.',
+    tests: {
+      pass: ['lc[year == 30L & andep_prvl %% 1000L > 0L, .(andep = sum(wt * (1 - 0.5 * (all_cause_mrtl > 0L)))), by = sex]',
+             'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]\nlc[year == 30L, sum(wt_py[andep_prvl %% 1000L > 0L]), by = sex]'],
+      fail: [
+        { code: 'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]\nlc[year == 30L, .(andep = sum(wt_py[andep_prvl > 0L])), keyby = sex]', expect: ['a-prvl-gt0'], why: '<code>andep_prvl &gt; 0L</code> counts everyone who EVER had it: <code>1000</code> is a simulant cured once, <code>2000</code> twice. For a remitting condition that is a large overcount (here well over twice the people). "Has it now" is <code>andep_prvl %% 1000L &gt; 0L</code>.' },
+        { code: 'lc[year == 30L, .(andep = sum(wt[andep_prvl %% 1000L > 0L])), keyby = sex]', expect: ['diff'], why: '<code>wt</code> is the start-of-year weight. Someone with andep who died in 2030 is counted for the whole year; people with a condition are a stock, summed with <code>wt_py</code> (person-years), as the <code>prvl</code> summary does.' },
+        { code: 'lc[year == 30L & andep_prvl %% 1000L > 0L, .N, keyby = sex]', expect: ['diff'], why: '<code>.N</code> counts the ROWS with andep now. A row stands for many people (its weight): sum the weights instead.' },
+        { code: 'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]\nlc[year == 2030L, .(andep = sum(wt_py[andep_prvl %% 1000L > 0L])), keyby = sex]', expect: ['a-year-scale'] },
+      ],
+    },
+  },
+  {
+    id: 'd4-a-t2dm-new', deck: 4, topic: 'Reading the outputs in R', level: 2,
+    source: '04_model_outputs.qmd: "Conditions are packed: decode before counting" and "Two weights for two kinds of count"',
+    title: 'New cases of type 2 diabetes in 2030',
+    type: 'code', mode: 'analysis', data: { lc: 'lifecourse' },
+    prompt: '<p>From <code>lc</code>: how many <b>new cases of type 2 diabetes</b> (<code>t2dm_prvl</code>) began in <b>2030</b>, weighted? One number.</p>',
+    starter: '',
+    solution: 'lc[year == 30L, sum(wt[t2dm_prvl %% 1000L == 1L])]',
+    hints: ['A new case is the first year of a spell: the current duration is 1.', 'A new case is an event: which weight?'],
+    explain: 'The packed value\'s current duration is 1 in the year a spell begins, so "new this year" is <code>t2dm_prvl %% 1000L == 1L</code> (the <code>%% 1000L</code> also catches a second spell, <code>1001</code>). A new case is an EVENT, summed with the start-of-year weight <code>wt</code>, as the <code>incd</code> summary does; <code>wt_py</code> would halve a new case who died the same year.',
+    tests: {
+      pass: ['lc[year == 30L & t2dm_prvl %% 1000L == 1L, sum(wt)]', 'lc[year == 30L, sum(wt[t2dm_prvl == 1L])]'],
+      fail: [
+        { code: 'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]\nlc[year == 30L, sum(wt_py[t2dm_prvl %% 1000L == 1L])]', expect: ['diff'], why: 'A new case is an EVENT: summed with the start-of-year weight <code>wt</code>, as deaths are. <code>wt_py</code> halves a simulant who became a case and died in the same year (one did, in 2030).' },
+        { code: 'lc[year == 30L, sum(wt[t2dm_prvl %% 1000L > 0L])]', expect: ['diff'], why: '<code>%% 1000L &gt; 0L</code> is everyone who HAS type 2 diabetes in 2030 (the prevalent), not those whose spell began that year. New cases are the first year of a spell: <code>%% 1000L == 1L</code>.' },
+        { code: 'lc[year == 30L, sum(wt[t2dm_prvl > 0L])]', expect: ['a-prvl-gt0'], why: '<code>t2dm_prvl &gt; 0L</code> is everyone who ever had it (and, for a condition that can be cured, the cured too): it counts the prevalent, not the new cases. New this year is <code>t2dm_prvl %% 1000L == 1L</code>.' },
+      ],
+    },
+  },
+  {
+    id: 'd4-a-deaths', deck: 4, topic: 'Reading the outputs in R', level: 1,
+    source: '04_model_outputs.qmd: "all_cause_mrtl: alive, or the cause of death" and "Two weights for two kinds of count"',
+    title: 'Deaths in 2030, by sex',
+    type: 'code', mode: 'analysis', data: { lc: 'lifecourse' },
+    prompt: '<p>From <code>lc</code>: the number of <b>deaths in 2030, by sex</b>, weighted, from every cause. One row per sex.</p>',
+    starter: '',
+    solution: 'lc[year == 30L, .(deaths = sum(wt[all_cause_mrtl > 0L])), keyby = sex]',
+    hints: ['<code>all_cause_mrtl</code> is 0 for the living and, in the year of death, the code of the cause.', 'Deaths are events: which weight?'],
+    explain: '<code>all_cause_mrtl</code> is <code>0</code> while a simulant is alive and, in the year they die, the code of the cause (the design\'s <code>mortality: code</code>), so every death is <code>all_cause_mrtl &gt; 0L</code>. Deaths are events, summed with <code>wt</code>.',
+    tests: {
+      pass: ['lc[year == 30L & all_cause_mrtl > 0L, .(deaths = sum(wt)), keyby = sex]', 'lc[year == 30L, sum(wt[all_cause_mrtl != 0L]), by = sex]'],
+      fail: [
+        { code: 'lc[, wt_py := wt * (1 - 0.5 * (all_cause_mrtl > 0L))]\nlc[year == 30L, .(deaths = sum(wt_py[all_cause_mrtl > 0L])), keyby = sex]', expect: ['diff'], why: '<code>wt_py</code> halves the weight of every row whose simulant died that year: summed over the deaths it gives HALF of them. Deaths are events: sum <code>wt</code>.' },
+        { code: 'lc[year == 30L & all_cause_mrtl > 0L, .N, keyby = sex]', expect: ['diff'], why: '<code>.N</code> counts the ROWS of the dead. A row stands for many people (its weight): sum <code>wt</code>.' },
+        { code: 'lc[year == 30L, .(deaths = sum(wt[all_cause_mrtl == 1L])), keyby = sex]', expect: ['diff'], why: '<code>1</code> is the code of ONE cause (non-modelled deaths, in the shipped design). A death from any cause is <code>all_cause_mrtl &gt; 0L</code>.' },
+      ],
+    },
+  },
+  {
+    id: 'd4-a-rate', deck: 4, topic: 'Reading the outputs in R', level: 2,
+    source: '04_model_outputs.qmd: "From the lifecourse to the summaries" and "From summaries to tables: quantiles across iterations"',
+    title: 'A prevalence from the summaries, per iteration',
+    type: 'code', mode: 'analysis', data: { s: 'prvl_summary' },
+    prompt: '<p><code>s</code> is the prevalence summary (<code>summaries/prvl_scaled_up</code>, every iteration). Give the <b>prevalence of CHD in 2030 in <code>sc0</code></b>, as a proportion: its <b>median across iterations</b>, made the way the tables make it. One number.</p>',
+    starter: '',
+    solution: 's[year == 30L & scenario == "sc0", .(rate = sum(chd_prvl) / sum(popsize)), keyby = mc][, median(rate)]',
+    hints: ['A table first adds the summary up to its strata and makes the rate PER ITERATION.', 'Rate = the sum of the people with it over the sum of <code>popsize</code>; then the median across <code>mc</code>.'],
+    explain: 'For each table the model first works within each iteration: it adds the summaries up to the table\'s strata and makes the rate (sum of events or people over sum of <code>popsize</code>); only then does it take quantiles across the iterations (the median is the 50% column). Pooling the iterations treats them as more people; averaging the strata\'s rates ignores their sizes.',
+    tests: {
+      pass: ['r <- s[year == 30L & scenario == "sc0", .(chd = sum(chd_prvl), pop = sum(popsize)), by = mc]\nmedian(r$chd / r$pop)', 's[year == 30L & scenario == "sc0", .(rate = sum(chd_prvl) / sum(popsize)), keyby = mc][, quantile(rate, 0.5)]'],
+      fail: [
+        { code: 's[year == 30L & scenario == "sc0", sum(chd_prvl) / sum(popsize)]', expect: ['diff'], why: 'This pools the five iterations as if they were more people. Each iteration is one possible world: make the rate within each <code>mc</code>, then take the median across them.' },
+        { code: 's[year == 30L & scenario == "sc0", .(rate = mean(chd_prvl / popsize)), keyby = mc][, median(rate)]', expect: ['diff'], why: '<code>mean(chd_prvl / popsize)</code> is the unweighted mean of the strata\'s rates: a small stratum counts as much as a large one. A stratum-free rate is the sum of the people with it over the sum of <code>popsize</code>.' },
+        { code: 's[year == 2030L & scenario == "sc0", .(rate = sum(chd_prvl) / sum(popsize)), keyby = mc][, median(rate)]', expect: ['a-year-scale'] },
+      ],
+    },
+  },
+  {
+    id: 'd4-a-cyp', deck: 4, topic: 'Reading the outputs in R', level: 3,
+    source: '04_model_outputs.qmd: "Never subtract two medians" and "Comparing scenarios: prevented or postponed"',
+    title: 'Case-years prevented, per iteration',
+    type: 'code', mode: 'analysis', data: { s: 'prvl_summary' },
+    prompt: '<p>From the prevalence summary <code>s</code>: the <b>case-years of type 2 diabetes prevented or postponed by <code>ndpp</code></b> in <b>2031</b> (people with it in <code>sc0</code> minus in <code>ndpp</code>): the <b>median and the 95% uncertainty interval</b> across iterations (<code>quantile(..., c(0.5, 0.025, 0.975))</code>).</p>',
+    starter: '',
+    solution: 'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nd <- dcast(x, mc ~ scenario, value.var = "t2dm")\nd[, quantile(sc0 - ndpp, c(0.5, 0.025, 0.975))]',
+    hints: ['Add the strata up per iteration and scenario first.', 'Make the difference WITHIN each <code>mc</code> (<code>dcast()</code> puts the two scenarios side by side), then the quantiles.'],
+    explain: 'The same iteration of two scenarios shares its people, exposures and random numbers, so their difference within an iteration is precise; the contrast tables (<code>cypp</code> here) are made that way: per iteration, comparator minus scenario (positive = prevented), then quantiles. The difference of the two scenarios\' medians is a different number, and their intervals do not combine. In this practice summary the median difference is clearly larger than the difference of the medians.',
+    tests: {
+      pass: ['x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nx[, .(cyp = t2dm[scenario == "sc0"] - t2dm[scenario == "ndpp"]), keyby = mc][, quantile(cyp, c(0.5, 0.025, 0.975))]',
+             'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nd <- dcast(x, mc ~ scenario, value.var = "t2dm")\nd[, prevented := sc0 - ndpp]\nd[, as.list(quantile(prevented, c(0.5, 0.025, 0.975)))]'],
+      fail: [
+        { code: 'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nmedian(x[scenario == "sc0", t2dm]) - median(x[scenario == "ndpp", t2dm])', expect: ['a-medians'], why: 'This subtracts the two scenarios\' MEDIANS, which the deck warns against: the median of a difference is not the difference of medians (here they differ by about 2,000 case-years), and it gives no interval. Difference per <code>mc</code>, then quantiles.' },
+        { code: 'd <- dcast(s[year == 31L], mc + agegrp + sex + dimd ~ scenario, value.var = "t2dm_prvl")\nd[, quantile(sc0 - ndpp, c(0.5, 0.025, 0.975))]', expect: ['diff'], why: 'This takes quantiles over the iterations\' STRATA (8 per iteration), not over the iterations: it describes how the strata differ. Add the strata up within each <code>mc</code> first, then take quantiles across the five iterations.' },
+        { code: 'x <- s[year == 31L, .(t2dm = sum(t2dm_prvl)), keyby = .(mc, scenario)]\nd <- dcast(x, mc ~ scenario, value.var = "t2dm")\nd[, quantile(ndpp - sc0, c(0.5, 0.025, 0.975))]', expect: ['diff'], why: 'Prevented or postponed is the COMPARATOR minus the scenario (<code>sc0 - ndpp</code>): positive means prevented. <code>ndpp - sc0</code> gives the same numbers with the sign turned, and its quantiles swapped.' },
+      ],
+    },
+  },
+  {
+    id: 'd4-a-qalys', deck: 4, topic: 'Reading the outputs in R', level: 1,
+    source: '04_model_outputs.qmd: "QALYs and costs: the discount, type and costs_type columns" and "One row per simulant per year"',
+    title: 'Read a value from the QALY table',
+    type: 'code', mode: 'analysis', data: { q: 'qalys_table' },
+    prompt: '<p><code>q</code> is <code>tables/QALYs by year (not standardised).csv</code>. Give the <b>median cumulative QALYs</b> of <code>ndpp</code> up to <b>2031</b>, <b>discounted at 3.5%</b>. One number.</p>',
+    starter: '',
+    solution: 'q[scenario == "ndpp" & year == 2031L & discount == "3.5%" & type == "QALYs_cuml", `qalys_50.0%`]',
+    hints: ['The table has a block of rows per <code>discount</code> and per <code>type</code>: filter both.', 'The tables use calendar years; the median is the <code>50.0%</code> column (backticks around its name).'],
+    explain: 'The QALY and cost tables hold one block of rows per discount level and per <code>type</code> (the year\'s value, or <code>_cuml</code>, cumulated from the first year): filter both, or you read or add up several. The tables use calendar years (2031), unlike the lifecourse and the summaries (31). The median across iterations is the column <code>qalys_50.0%</code>.',
+    tests: {
+      pass: ['q[scenario == "ndpp" & year == 2031 & discount == "3.5%" & type == "QALYs_cuml"][["qalys_50.0%"]]'],
+      fail: [
+        { code: 'q[scenario == "ndpp" & year == 2031L & type == "QALYs_cuml", `qalys_50.0%`]', expect: ['a-discount'], why: 'Without <code>discount == "3.5%"</code> you get TWO numbers: the undiscounted (<code>0%</code>) and the discounted cumulative QALYs. Filter the discount level.' },
+        { code: 'q[scenario == "ndpp" & year == 2031L & discount == "3.5%" & type == "QALYs", `qalys_50.0%`]', expect: ['diff'], why: '<code>type == "QALYs"</code> is the QALYs of 2031 alone. Cumulated from the first year is <code>QALYs_cuml</code>.' },
+        { code: 'q[scenario == "ndpp" & year == 31L & discount == "3.5%" & type == "QALYs_cuml", `qalys_50.0%`]', expect: ['a-year-scale'], why: 'The tables use CALENDAR years: <code>year == 31L</code> matches no row (2031 is <code>2031L</code> here; 31 is the lifecourse\'s and the summaries\' short year).' },
+      ],
+    },
+  },
+  {
+    id: 'd4-a-hc-cost', deck: 4, topic: 'Reading the outputs in R', level: 2,
+    source: '04_model_outputs.qmd: "QALYs and costs: the discount, type and costs_type columns" and "Common mistakes"',
+    title: 'The healthcare cost, once',
+    type: 'code', mode: 'analysis', data: { cs: 'costs_table' },
+    prompt: '<p><code>cs</code> is <code>tables/costs by year (not standardised).csv</code>, one row per scenario x year x <code>costs_type</code> x <code>discount</code>. Give the <b>median healthcare cost of <code>sc0</code> in 2030, undiscounted</b>. One number.</p>',
+    starter: '',
+    solution: 'cs[scenario == "sc0" & year == 2030L & discount == "0%" & costs_type == "healthcare_cost", `costs_50.0%`]',
+    hints: ['Look at the <code>costs_type</code> values: which are parts of which?'],
+    explain: 'With the default costing (hcucost), <code>healthcare_cost</code> is the total healthcare cost and the five <code>healthcare_*_cost</code> rows (primary care contacts, A&amp;E attendances, outpatient attendances, inpatient spells, prescription items) are its PARTS: adding them to it counts healthcare twice. Filter the discount level too.',
+    tests: {
+      pass: ['cs[scenario == "sc0" & year == 2030L & discount == "0%" & type == "costs" & costs_type == "healthcare_cost"][["costs_50.0%"]]'],
+      fail: [
+        { code: 'cs[scenario == "sc0" & year == 2030L & discount == "0%" & startsWith(costs_type, "healthcare"), sum(`costs_50.0%`)]', expect: ['diff'], why: 'The five <code>healthcare_*_cost</code> rows are PARTS of <code>healthcare_cost</code>: adding them to it counts healthcare twice (here about twice the right number). Read the <code>healthcare_cost</code> row alone. (Adding medians is also not the median of a sum.)' },
+        { code: 'cs[scenario == "sc0" & year == 2030L & costs_type == "healthcare_cost", `costs_50.0%`]', expect: ['a-discount'], why: 'Without a <code>discount</code> filter you get two numbers, undiscounted and discounted at 3.5%. Filter <code>discount == "0%"</code>.' },
+      ],
+    },
+  }
+);
+</script>
+<script>
 /* src/paint.js */
 // docs/user_docs/slides/exercises/src/paint.js -- syntax colouring for R and YAML, shared by the exercises page (app.js) and the
 // answer key (key.js): ExPaint.paint(src, 'r' | 'yaml', marks) gives the HTML of `src`, every token in its class (t-kw, t-str,
@@ -2758,7 +3689,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
   const EX = (globalThis.EXERCISES || []).slice();
   const paint = (s, lang) => ExPaint.paint(s, lang, []).replace(/\n$/, '');
   const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const DECKS = { 1: 'Deck 1 · How the model works', 2: 'Deck 2 · The design file', 3: 'Deck 3 · Scenarios and helpers' };
+  const DECKS = { 1: 'Deck 1 · How the model works', 2: 'Deck 2 · The design file', 3: 'Deck 3 · Scenarios and helpers', 4: 'Deck 4 · The outputs' };
   const TYPE = { choice: 'question', multi: 'all that apply', number: 'a number', order: 'put in order', bug: 'find the bug', code: 'write R', yaml: 'edit YAML' };
   // the exercises page next to this one: exercises.html in the repository, the site's index on GitHub Pages
   const page = /exercises_answers\.html$/.test(location.pathname) ? 'exercises.html' : './';
@@ -2791,12 +3722,12 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
           ex.code.split('\n').map((ln, k) => '<div class="' + (bad.has(k + 1) ? 'bad' : '') + '"><span class="ln">' + (k + 1) + '</span><span>' + paint(ln, 'r') + '</span></div>' + (ex.why[k + 1] ? '<p>' + (bad.has(k + 1) ? '<b>Wrong.</b> ' : '') + ex.why[k + 1] + '</p>' : '')).join('') + '</div>';
       }
       case 'code': {
-        const frame = ex.mode === 'body' ? '<div class="kframe">IMPACTncd$update_scenario(function(sp, yr, rows) {</div>' : ex.mode === 'expr' ? '<div class="kframe"># one expression, inside function(sp, yr, rows), from ' + (2000 + (ex.from || 25)) + '</div>' : '';
+        const frame = ex.mode === 'analysis' ? '<div class="kframe"># on the practice outputs' + (Object.keys(ex.data || {}).length ? '; loaded: ' + Object.entries(ex.data).map(([v, t]) => v + ' (' + t + ')').join(', ') : '') + '</div>' : ex.mode === 'body' ? '<div class="kframe">IMPACTncd$update_scenario(function(sp, yr, rows) {</div>' : ex.mode === 'expr' ? '<div class="kframe"># one expression, inside function(sp, yr, rows), from ' + (2000 + (ex.from || 25)) + '</div>' : '';
         const tail = ex.mode === 'body' ? '<div class="kframe">})</div>' : '';
         const pass = (ex.tests && ex.tests.pass) || [];
         const fail = (ex.tests && ex.tests.fail) || [];
         return '<div class="lab">A model answer</div>' + frame + '<pre class="answer">' + paint(ex.solution, 'r') + '</pre>' + tail +
-          '<p class="small">The page compares what the code DOES with this answer, so other ways of writing it are right too.</p>' +
+          '<p class="small">The page compares ' + (ex.mode === 'analysis' ? 'the RESULT (its values, whatever the row and column order)' : 'what the code DOES') + ' with this answer, so other ways of writing it are right too.</p>' +
           (pass.length ? '<details><summary>Also accepted (' + pass.length + ')</summary>' + pass.map((c) => '<pre class="answer">' + paint(c, 'r') + '</pre>').join('') + '</details>' : '') +
           (fail.length ? '<details><summary>Wrong answers the page explains (' + fail.length + ')</summary>' + fail.map((f) => '<pre class="answer">' + paint(f.code, 'r') + '</pre>').join('') + '</details>' : '');
       }
@@ -2811,7 +3742,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
   }
 
   const root = document.getElementById('key');
-  const decks = [1, 2, 3].map((d) => {
+  const decks = [1, 2, 3, 4].map((d) => {
     const items = EX.filter((e) => e.deck === d);
     const topics = [];
     for (const e of items) { let t = topics.find((x) => x.name === e.topic); if (!t) { t = { name: e.topic, items: [] }; topics.push(t); } t.items.push(e); }
