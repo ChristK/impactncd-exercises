@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-11-30 08:44 from the sources at cbe4d5f (plus uncommitted changes, if any); edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-12-03 21:53 from the sources at 835f924 (plus uncommitted changes, if any); edit the sources, not this file -->
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>IMPACTncd Exercises Answer Key</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1278,7 +1278,7 @@ init_prvl_weight: derived
       { text: '<code>keep_lifecourse: no</code>', correct: false, why: 'Read by nothing: the lifecourse is always kept, so it saves no space.' },
       { text: '<code>clusternumbr: 8</code>', correct: false, why: 'A misspelt key added as an extra line is SILENTLY ignored (no error, no warning): the shipped <code>clusternumber</code> line is still there, so the shipped value stays. That is why a typo is dangerous.' },
     ],
-    explain: 'Only the retired keys, three retired VALUES (<code>whole_panel</code>, <code>cached</code>, <code>principal</code>) and a few invalid forms stop the run. Unknown or misspelt keys are kept and ignored without a warning (a typo that REPLACES the line of a required key leaves that key missing, and the design is then refused), and <code>validation</code>, <code>keep_lifecourse</code> and <code>scenarios</code> are read by nothing. After editing, check that the key you changed is spelt as in the guide.',
+    explain: 'Only the retired keys, three retired VALUES (<code>whole_panel</code>, <code>cached</code>, <code>principal</code>) and a few invalid forms stop the run. Unknown or misspelt keys are kept and ignored without a warning (a typo that REPLACES the line of a required key leaves that key missing, and the design is then refused), and <code>validation</code> and <code>keep_lifecourse</code> are read by nothing (<code>scenarios</code> names a scenarios file of policies: <code>docs/user_docs/policies.md</code>, section 12). After editing, check that the key you changed is spelt as in the guide.',
   },
   {
     id: 'd2-logical-spellings', deck: 2, topic: 'YAML rules that bite', level: 1,
@@ -2871,7 +2871,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
         { text: 'Setting <code>keep_lifecourse: no</code> to save disk', correct: false, why: 'Read by nothing: the lifecourse is always kept, and either value does the same.' },
       ],
       hints: ['The design keys that the run reads are the ones that decide what the lifecourse holds and the baseline\'s strata.'],
-      explain: '<code>cols_for_output</code> and <code>strata_for_output</code> are read by the run, so changing them needs a run (for <code>strata_for_output</code>, a new baseline). The other design keys (<code>exposures_for_output</code>, <code>export_xps</code>, <code>healthcare_costs</code>) are read only by the exports, so none needs a new run. Switching <code>export_xps</code> on, when no exposure summaries exist yet, needs only another <code>export_summaries()</code>; after a change to <code>exposures_for_output</code> or <code>healthcare_costs</code> the old summaries still count as complete, so <code>del_summaries()</code> first, then export. The arguments of the two export methods never need a run, and a table needs only <code>export_tables()</code> again. <code>keep_lifecourse</code> and <code>scenarios</code> are read by nothing.',
+      explain: '<code>cols_for_output</code> and <code>strata_for_output</code> are read by the run, so changing them needs a run (for <code>strata_for_output</code>, a new baseline). The other design keys (<code>exposures_for_output</code>, <code>export_xps</code>, <code>healthcare_costs</code>) are read only by the exports, so none needs a new run. Switching <code>export_xps</code> on, when no exposure summaries exist yet, needs only another <code>export_summaries()</code>; after a change to <code>exposures_for_output</code> or <code>healthcare_costs</code> the old summaries still count as complete, so <code>del_summaries()</code> first, then export. The arguments of the two export methods never need a run, and a table needs only <code>export_tables()</code> again. <code>keep_lifecourse</code> is read by nothing, and <code>scenarios</code> names a scenarios file, whose scenarios <code>run()</code> runs (a design key, not an export setting).',
     },
     {
       id: 'd4-yaml-cols', deck: 4, topic: 'The settings that shape the outputs', level: 2,
@@ -3210,7 +3210,7 @@ globalThis.EXERCISES.push(
       { text: 'Prevalence discounted at the age-standardised rate, one file for each discount level', correct: false, why: 'Prevalence is a stock of people and is never discounted: its tables have no <code>discount</code> column. Where discounting applies (QALYs, costs) the levels are rows of a <code>discount</code> column, never part of a file name.' },
     ],
     hints: ['Read it as: what, by the strata, (the population).'],
-    explain: 'File names follow <code>&lt;what&gt; by &lt;strata&gt; (&lt;population&gt;).csv</code>. "(not standardised)" is scaled up to England\'s population (<code>wt</code>); a "standardised" bracket uses <code>wt_esp</code>, so every age group x sex x decile cell is weighted to the European Standard Population of its age group, and the make-up is the same in every scenario and year. The bracket names the variables standardised over, which differ between families: read the names from the folder; do not build them in code (some families also write <code>agegroup</code> for <code>agegrp</code>).',
+    explain: 'File names follow <code>&lt;what&gt; by &lt;strata&gt; (&lt;population&gt;).csv</code>. "(not standardised)" is scaled up to England\'s population (<code>wt</code>); a "standardised" bracket uses <code>wt_esp</code>, so every age group x sex x decile cell is weighted to the European Standard Population of its age group, and the make-up is the same in every scenario and year. The bracket names every variable standardised over, that is, each of age, sex and decile that is not a stratum (<code>by year</code> is <code>(age-sex-dimd standardised)</code>; the exposure tables name the quintile, <code>qimd</code>): read the names from the folder; do not build them in code (some families also write <code>agegroup</code> for <code>agegrp</code>, and runs exported before 1 December 2026 name only age and sex in the main tables).',
   },
   {
     id: 'd4-tbl-change', deck: 4, topic: 'Reading the tables', level: 1,
@@ -3613,6 +3613,823 @@ globalThis.EXERCISES.push(
 );
 </script>
 <script>
+/* src/bank_deck5.js */
+// docs/user_docs/slides/exercises/src/bank_deck5.js -- the exercises for deck 5 (scenarios as policies: policy(), the four stages
+// eligible -> reached -> participated -> effect, and the cascade table). Kept apart from the banks of decks 1-4.
+// Format: README.md, "Writing an exercise". Graded by tests/run_tests.js (bank): choice, multi, number and bug (the six code exercises of deck 5
+// are in bank_deck5b.js: policy() answers run in the practice model, src/mockpolicy.js).
+//
+// Sources: docs/user_docs/policies.md (the guide; its section numbers are in each `source`), the roxygen help and code of
+// Rpackage/IMPACTncd_England_model_pkg/R/scenario_policy.R (where the guide and the code differ, the code is followed), the
+// examples in scenarios/policy_examples/ and scenarios/GLP1/simulate_GLP1_policy.R.
+// Every number in an exercise is ILLUSTRATIVE (the prompt says so) unless it is a fact of the model: a rule (a weight, a label, a
+// formula of the package) or an invented count from which the answer follows by a rule. No exercise has a result of the real
+// model as its answer. The R in the `bug` exercises is policy code: it is checked by R's own parser, not run.
+globalThis.EXERCISES = globalThis.EXERCISES || [];
+(function () {
+  globalThis.EXERCISES.push(
+    // ---------------------------------------------------------------------------------------------------------------------
+    // A. The four stages
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-stage-functions', deck: 5, topic: 'The four stages', level: 1,
+      source: '05_policies.qmd: "The four steps of a policy", "eligible(): who could be reached", "reached(): a share each year, or exactly so many", "participated(): who starts, who stops, for how long"; policies.md 3 ("The four steps"), 3.2, 3.3; R/scenario_policy.R: policy(), reached(), participated()',
+      title: 'Which function states which step?',
+      type: 'choice',
+      prompt: 'A health-check service writes to <b>30%</b> of the eligible people each year (a letter costs 4). Of those it writes to, <b>45%</b> attend, and an attendance is a one-off (one year). All numbers are ILLUSTRATIVE. Which pair of arguments of <code>policy()</code> states this?',
+      options: [
+        { text: '<code>reached = reached(share = 0.30, cost = 4), participated = participated(share = 0.45, max_years = 1)</code>', correct: true, why: 'The letter goes to a share of the eligible (reached), and it has a cost per person reached. Attending is a share of those reached, for one year (participated). The four steps are eligible (who could be reached), reached (who is offered it this year), participated (who takes part, and for how long) and the effect.' },
+        { text: '<code>reached = reached(share = 0.45, max_years = 1), participated = participated(share = 0.30, cost = 4)</code>', correct: false, why: 'The steps are swapped: <code>reached()</code> is the share of the eligible who are written to, <code>participated()</code> the share of those who take part and for how long. Neither call even has the other\'s arguments: <code>reached()</code> has no <code>max_years</code> (R stops with "unused argument"), and <code>participated()</code> has no <code>cost</code> (its costs are <code>cost_start</code> and <code>cost_per_year</code>).' },
+        { text: '<code>eligible = eligible(share = 0.30), participated = participated(share = 0.45, max_years = 1)</code>', correct: false, why: '<code>eligible()</code> states who COULD be reached (a rule, written as a formula), not how many of them are. It has no <code>share</code>: the share written to each year belongs to <code>reached()</code>.' },
+        { text: '<code>reached = reached(share = 0.30 * 0.45, cost = 4), participated = everyone()</code>', correct: false, why: 'This gives about the right number of people who start in a year, but it counts the wrong number as reached, charges the letter to the wrong people, and nothing ends an attendance: with <code>everyone()</code> as participated, everybody reached stays in for good.' },
+      ],
+      hints: [
+        'The four steps, in order: who could be reached, who is reached this year, who takes part (and for how long), what changes.',
+        'A letter is sent: that is being reached. Attending, and for how long, is taking part.',
+      ],
+      explain: 'A policy is a scenario written in four steps: <code>eligible()</code> (who could be reached), <code>reached()</code> (who is offered it, or reached by it, this year), <code>participated()</code> (who takes part, and for how long) and the effect (<code>change_exposure()</code>, <code>quit_smoking()</code>, <code>scale_disease()</code>, ...). You state each step; the model writes the scenario function, keeps every person\'s state from year to year and counts what each step did in the cascade table.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // B. What a formula can read
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-formula-rules', deck: 5, topic: 'What a formula can read', level: 2,
+      source: '05_policies.qmd: "What a formula can read", "Spelling the groups"; policies.md 4.1 ("What a formula can read"), 4.2 ("How to spell the groups"); R/scenario_policy.R: .mask()',
+      title: 'Rules that say what you mean',
+      type: 'multi',
+      prompt: 'Each option is a rule for <code>eligible()</code> or a statement about what a policy formula reads. A rule that matches nobody, or everybody, raises <b>no error</b>. Which options are right?',
+      options: [
+        { text: '<code>~ year &gt;= 2030</code> selects the years from 2030 on.', correct: true, why: '<code>year</code> in a formula is the CALENDAR year (2030), unlike <code>yr</code> in a hand-written scenario function (30).' },
+        { text: '<code>~ year &gt;= 30</code> selects the years from 2030 on.', correct: false, why: 'Because <code>year</code> is the calendar year (2026, 2027, ...), <code>year &gt;= 30</code> is TRUE in every year: no error, and the rule selects nothing in particular. (<code>yr</code>, the short year, belongs to a hand-written function.)' },
+        { text: '<code>~ qimd == "1 most deprived"</code> selects the most deprived fifth.', correct: true, why: 'Factor columns are compared with their labels: <code>"1 most deprived"</code>, <code>"2"</code>, <code>"3"</code>, <code>"4"</code>, <code>"5 least deprived"</code>.' },
+        { text: '<code>~ qimd == "1"</code> selects the most deprived fifth.', correct: false, why: 'No label is <code>"1"</code>: the label is <code>"1 most deprived"</code>. This rule matches nobody and raises no error.' },
+        { text: '<code>~ ethn11 == "Indian"</code> selects people of Indian ethnicity.', correct: false, why: 'The labels of <code>ethn11</code> are in lower case, <code>"indian"</code>. A misspelt label is no error: it matches nobody. Print the policy and check the cascade table\'s <code>eligible</code> counts.' },
+        { text: '<code>~ as.integer(qimd) &lt;= 2</code> selects the two most deprived fifths.', correct: true, why: '<code>as.integer()</code> gives a level\'s number: 1 is the most deprived, 5 the least deprived.' },
+        { text: 'In a formula, <code>qimd</code> and <code>dimd</code> are the person\'s ORIGINAL deprivation, as in every output; <code>qimd_current</code> and <code>dimd_current</code> follow a move made by <code>set_deprivation()</code> in a function of your own.', correct: true, why: 'The same ORIGINAL deprivation as in every output (the strata of the summaries). A move made by <code>set_deprivation()</code> in a function of your own shows only in <code>dimd_current</code> and <code>qimd_current</code>.' },
+      ],
+      hints: [
+        'Factor columns (<code>qimd</code>, <code>dimd</code>, <code>sex</code>, <code>ethn11</code>) are compared with their labels, spelt exactly.',
+        'The calendar year is 2030; the short year (30) is what a hand-written function\'s <code>yr</code> holds.',
+      ],
+      explain: 'A formula reads the columns of the simulated people by name, every exposure by its plain name, <code>year</code> (the calendar year) and <code>birth_year</code>, and the disease and history functions. <code>dimd</code> and <code>qimd</code> are the ORIGINAL deprivation. Compare factors with their labels, spelt exactly (<code>as.integer()</code> gives a level\'s number): a wrong label, or the short year, raises no error and selects nobody, or everybody.',
+    },
+    {
+      id: 'd5-dgns-timing', deck: 5, topic: 'What a formula can read', level: 2,
+      source: '05_policies.qmd: "A disease in a rule is last year\'s: dgns()"; policies.md 4.1 ("The disease state at the start of the year"), 11 ("A disease in a rule is last year\'s"); R/scenario_policy.R: .mask()',
+      title: 'When is a new diagnosis seen?',
+      type: 'choice',
+      prompt: 'A policy has the rule <code>eligible(~ dgns("chd"))</code>. A simulant is diagnosed with CHD, and the diagnosis is recorded, <b>during 2027</b>. Which statement is right?',
+      options: [
+        { text: 'They are first seen by <code>dgns("chd")</code> in 2028, and <code>new_dgns("chd")</code> is TRUE for them in 2028 only.', correct: true, why: 'A formula reads the disease state at the START of the year: in 2028 that is the state at the end of 2027. <code>new_dgns("chd")</code> means "diagnosed in the previous year", so it is TRUE for them in 2028 only; <code>dgns("chd")</code> stays TRUE while they have it.' },
+        { text: 'They are eligible in 2027: the policy runs after the year\'s diagnoses are made.', correct: false, why: 'This year\'s disease state is not simulated yet when the policy runs. Someone diagnosed this year is eligible next year.' },
+        { text: '<code>dgns("chd")</code> is TRUE for them from 2027 on, and <code>new_dgns("chd")</code> in 2027 only.', correct: false, why: 'Both functions read the state at the start of the year, so nothing about a 2027 diagnosis is visible in 2027.' },
+        { text: '<code>new_dgns("chd")</code> stays TRUE for them for as long as they have CHD.', correct: false, why: '<code>new_dgns()</code> is TRUE only in the year after the diagnosis. <code>dgns()</code> (a recorded diagnosis) and <code>prvl()</code> (the disease, recorded or not) are the ones that stay TRUE.' },
+      ],
+      hints: ['This year\'s disease state does not exist yet when the policy runs. The rule reads last year\'s.'],
+      explain: '<code>dgns("htn")</code> is a recorded diagnosis, <code>prvl("htn")</code> the disease whether recorded or not, <code>new_dgns("chd")</code> diagnosed in the previous year: all three at the START of the year, because this year\'s state is not simulated yet when the policy runs. "A disease in a rule is last year\'s": someone diagnosed this year is eligible next year.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // C. Eligible, due and reached: never_before, the recall interval, the call/recall cycle
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-declined-reached', deck: 5, topic: 'Eligible, due and reached', level: 2,
+      source: '05_policies.qmd: "eligible(): who could be reached", "Propensity: the same people come first", "Common mistakes"; policies.md 3.1, 3.2, 11 ("Declining is not remembered"); R/scenario_policy.R: eligible(), .eligible_rows(), .run_policy()',
+      title: 'Reached, and declined',
+      type: 'multi',
+      prompt: 'A simulant meets the eligibility rule, is <b>reached in 2026</b> and does <b>not</b> start. Each option names a setting of the policy (it has no other restriction; the numbers are ILLUSTRATIVE). Which statements are true?',
+      options: [
+        { text: 'With <code>eligible(..., never_before = TRUE)</code> and no recall interval, they are eligible again in 2027 and can be reached again.', correct: true, why: '<code>never_before</code> is about TAKING PART in the policy, not about being reached: someone reached who declined has never taken part.' },
+        { text: 'With <code>reached(cycle_years = 5, coverage = 0.8)</code>, they are still ELIGIBLE in 2027 but not DUE until 2031.', correct: true, why: 'Being reached starts the recall interval whether or not the person starts. The eligible who are not due stay in the eligible count but cannot be reached.' },
+        { text: 'With <code>never_before = TRUE</code> they can never be reached again, because they have been reached once.', correct: false, why: 'Only people who took part are shut out by <code>never_before</code>. A decline is not remembered by it.' },
+        { text: 'With a cycle of 5 years they are due again in 2027, because declining does not count as having been reached.', correct: false, why: 'The recall interval runs from the year of the reach, whether the person started or not: being reached is what counts.' },
+        { text: 'With neither <code>never_before</code> nor a recall interval, nothing remembers the decline: next year they are as likely to be reached, and to start, as anyone else eligible (without a <code>propensity</code>).', correct: true, why: 'Declining is not remembered unless you say so: use <code>never_before</code>, a recall interval, or a <code>propensity</code> (section 8) so that the same people tend to decline again.' },
+      ],
+      hints: ['Ask of each setting what it remembers: taking part (<code>never_before</code>), or being reached (the recall interval).'],
+      explain: '<code>never_before = TRUE</code> keeps out the people who took part in the policy before; a recall interval keeps out, from the DUE, the people reached in the last k - 1 years (<code>reached(cycle_years = k)</code> sets it for you). Without either, someone reached who does not start is eligible again next year, and, without <code>propensity</code>, as likely to start then as anyone.',
+    },
+    {
+      id: 'd5-recall-year', deck: 5, topic: 'Eligible, due and reached', level: 2,
+      source: '05_policies.qmd: "eligible(): who could be reached", "reached(): a share each year, or exactly so many"; policies.md 3.1 ("not_reached_within"), 3.2; R/scenario_policy.R: .eligible_rows()',
+      title: 'Due again',
+      type: 'number', answer: 2031, tol: 0, unit: '',
+      prompt: 'A policy has <code>reached(cycle_years = 5, coverage = 0.8)</code>, so its recall interval is 5 years (the numbers are ILLUSTRATIVE). A simulant is <b>reached in 2026</b> and does not start. What is the earliest year in which they are DUE to be reached again? (Assume they still meet the eligibility rule.)',
+      wrong: [
+        { value: 2030, why: 'That counts 2026 itself as the first of the five years. A person is due again once five years have passed since the reach: 2026 + 5 = 2031.' },
+        { value: 2032, why: 'One year too many: a person is due again as soon as the years since the reach are at least the cycle: 2031 - 2026 = 5.' },
+        { value: 2027, why: '2027 is the next year, but the recall interval is 5 years: they are eligible in 2027 and not due.' },
+      ],
+      hints: ['A cycle of 5 years means reached once every 5 years: 2026, then 2026 + 5.'],
+      explain: 'A person is due again when the year minus the year they were last reached is at least the cycle: 2031 - 2026 = 5. In words: with a recall interval of k years, a person is kept out for the k - 1 = 4 years after the reach (2027 to 2030), because only people NOT reached in the last k - 1 years are due. Being due is not being reached: due people are reached with the cycle\'s yearly probability (next exercise).',
+    },
+    {
+      id: 'd5-cycle-prob', deck: 5, topic: 'Eligible, due and reached', level: 3,
+      source: '05_policies.qmd: "A call/recall cycle: reached(cycle_years = 5, coverage = 0.8)"; policies.md 3.2 ("a call/recall cycle"); R/scenario_policy.R: reached() (the roxygen text), .cycle_prob()',
+      title: 'The probability in a call/recall cycle',
+      type: 'number', answer: 0.2667, tol: 0.001, unit: '',
+      prompt: 'A policy has <code>reached(cycle_years = 5, coverage = 0.8)</code>, and everybody has the same cycle and coverage. In one year there are <b>10,000</b> eligible people, of whom <b>6,000</b> are DUE (not reached within their recall interval). All numbers are ILLUSTRATIVE. With what probability is a person who is due reached this year?',
+      wrong: [
+        { value: 0.16, why: 'coverage / cycle = 0.8 / 5 = 16% is the share of ALL the eligible who are reached each year. Only 6,000 of the 10,000 are due, so each of them must be likelier than 16%.' },
+        { value: 0.8, why: 'The coverage, 80%, is for the whole 5-year cycle, not for one year.' },
+        { value: 0.6, why: '0.6 is the share of the eligible who are due (6,000 / 10,000), not a probability of being reached.' },
+        { value: 0.096, why: 'This takes the ratio the wrong way round (0.16 x 6,000 / 10,000): fewer people are due than eligible, so the due need a HIGHER probability than 16%, not a lower one.' },
+      ],
+      hints: [
+        'Each year the policy aims to reach coverage / cycle_years of ALL the eligible: 0.8 / 5 of 10,000.',
+        'Only the due can be reached: divide the places by the number due.',
+      ],
+      explain: 'Each year the policy aims to reach a share coverage / cycle_years = 0.8 / 5 = 16% of all the eligible: 1,600 places. Only the due can be reached, so each of them is reached with probability min(1, coverage / cycle_years x N_eligible / N_due) = 0.16 x 10,000 / 6,000 = 0.267, and 0.267 x 6,000 = 1,600. The probability is capped at 1, and it comes from each year\'s own counts (the previous model\'s NHS Health Check rule). Give cycles and coverages that differ by GROUP (a few distinct values), so that each group\'s counts mean something.',
+    },
+    {
+      id: 'd5-due-vs-eligible', deck: 5, topic: 'Eligible, due and reached', level: 2,
+      source: '05_policies.qmd: "eligible(): who could be reached", "reached(): a share each year, or exactly so many", "The stages, and how each is weighted"; policies.md 3.1, 3.2, 7.2 (the stages `eligible` and `due`); R/scenario_policy.R: .run_policy()',
+      title: 'Eligible but not due',
+      type: 'multi',
+      prompt: '<code>eligible</code> and <code>due</code> are two rows of the cascade table. The policy has a recall interval of 5 years (ILLUSTRATIVE) and no <code>never_before</code>. Which of these simulants are ELIGIBLE this year but NOT DUE?',
+      options: [
+        { text: 'Someone reached two years ago, who is not taking part.', correct: true, why: 'Within the recall interval: eligible, but not due until 5 years after the reach.' },
+        { text: 'Someone who stopped taking part this year.', correct: true, why: 'They stay eligible (so a cycle\'s yearly share still counts them), but they are not reached in the year they stop: they can be reached again from the next year.' },
+        { text: 'Someone who was already taking part at the start of the year (and does not stop this year).', correct: false, why: 'Not eligible at all: someone taking part is not eligible again until they stop. They are in <code>participating</code>, not in <code>eligible</code>. (Someone who STARTS this year was eligible first: eligibility is decided before the starters are drawn.)' },
+        { text: 'Someone who meets the rule and has never been reached.', correct: false, why: 'Eligible AND due: nothing keeps them from being reached.' },
+        { text: 'Someone who stopped taking part two years ago, when their recall interval has also run out.', correct: false, why: 'Eligible and due: only the year of stopping is excluded, and their recall interval has passed.' },
+      ],
+      hints: ['The due are the eligible who may be reached this year: two things keep an eligible person from being due.'],
+      explain: 'Of the eligible, the people DUE can be reached: not within their recall interval, and not in the year they stopped taking part (they can be reached again from the next year). Someone taking part now is not eligible until they stop.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // D. Taking part: stopping, the time limit, non-responders, starting again
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-stop-per-year', deck: 5, topic: 'Taking part and stopping', level: 2,
+      source: '05_policies.qmd: "participated(): who starts, who stops, for how long"; policies.md 3.3 ("stop_per_year"); R/scenario_policy.R: .run_policy() step 4',
+      title: 'Who is still taking part?',
+      type: 'number', answer: 11250, tol: 0, unit: 'people',
+      prompt: 'A policy has <code>eligible(~ ..., never_before = TRUE)</code> and <code>participated(share = 0.5, stop_per_year = 0.25)</code>, with no time limit and no non-responders. <b>20,000</b> people start in 2026 (ILLUSTRATIVE). Ignore deaths. How many of those 20,000 are taking part in <b>2028</b>?',
+      wrong: [
+        { value: 15000, why: 'That is after ONE yearly draw (2027). By 2028 the people still taking part face a second one.' },
+        { value: 5000, why: '5,000 is the 25% who stop in 2027: the number who stopped, not the number left.' },
+        { value: 10000, why: 'The uptake (0.5) was used up when the 20,000 started: it is not applied again.' },
+      ],
+      hints: ['In 2026 all 20,000 take part. In each later year, each person still taking part stops with probability 0.25.'],
+      explain: '2026: 20,000 take part. 2027: 25% stop (5,000) and 15,000 remain. 2028: 25% of the 15,000 stop (3,750) and 11,250 remain: 20,000 x 0.75 x 0.75. <code>never_before</code> keeps those who stopped from starting again.',
+    },
+    {
+      id: 'd5-max-years-stopped', deck: 5, topic: 'Taking part and stopping', level: 3,
+      source: '05_policies.qmd: "participated(): who starts, who stops, for how long", "One year of one policy, in order"; policies.md 3.3 ("max_years"), 7.2 (the stages `stopped`, `participating`); R/scenario_policy.R: .run_policy() step 4',
+      title: 'Who stops in 2029?',
+      type: 'number', answer: 12000, tol: 0, unit: 'people',
+      prompt: 'A policy has <code>eligible(~ ..., never_before = TRUE)</code> and <code>participated(share = 0.5, max_years = 3)</code>. In every year from 2026 on, <b>12,000</b> people start (ILLUSTRATIVE); nobody stops for any other reason and nobody dies. How many people does the <code>stopped</code> stage of the cascade table hold in <b>2029</b>?',
+      wrong: [
+        { value: 0, why: 'Someone who starts in 2026 takes part in 2026, 2027 and 2028 (years on 1, 2, 3). The first year without the policy is 2029: that is the year they stop and are counted as stopped.' },
+        { value: 36000, why: '36,000 is how many are TAKING PART in 2029 (the people who started in 2027, 2028 and 2029). <code>stopped</code> counts the people who stop that year.' },
+      ],
+      hints: ['<code>max_years = 3</code>: a person starting in 2026 is on in 2026, 2027 and 2028.'],
+      explain: 'A participation lasts at most <code>max_years</code> years: the people who started in 2026 take part in 2026, 2027 and 2028 and stop in 2029. In 2029, 12,000 stop (the 2026 cohort) and 36,000 take part (the 2027, 2028 and 2029 cohorts).',
+    },
+    {
+      id: 'd5-restarts', deck: 5, topic: 'Taking part and stopping', level: 3,
+      source: '05_policies.qmd: "participated(): who starts, who stops, for how long", "One year of one policy, in order"; policies.md 3.3, 4 (person_u()), 11; R/scenario_policy.R: .run_policy()',
+      title: 'Stopping and starting again',
+      type: 'multi',
+      prompt: 'About <code>stop_per_year</code>, <code>max_years</code>, non-responders and starting again. Which statements are true?',
+      options: [
+        { text: 'A person who has stopped, and is reached again in a later year, can start again; they are then counted from year 1 again.', correct: true, why: 'A restart ends the time since stopping (and the fade of the earlier stop) and the counter starts at 1. <code>never_before = TRUE</code> would keep them out.' },
+        { text: 'In the year a person stops they are not reached again; they can be reached again from the next year.', correct: true, why: 'The year of stopping is not due (they stay eligible).' },
+        { text: '<code>max_years = 1</code> makes the offer once in a lifetime.', correct: false, why: 'It limits a participation to one year. The person can be reached and start again whenever they are due again: add <code>eligible(never_before = TRUE)</code> for once in a lifetime, or a recall interval.' },
+        { text: '<code>nonresponders = list(share = 0.09, after_years = 1)</code>: 9% of the participants stop after their first year on.', correct: true, why: 'A share of the participants who stop after that many years on (NICE\'s rule to stop a drug that has not worked).' },
+        { text: 'Non-responders stay on the policy, counted as taking part and costing their yearly cost, but their effect is zero.', correct: false, why: 'They STOP, after the years given. To keep people on but give them no effect, write the effect as a formula, for example <code>relative = ~ ifelse(person_u() &lt; 0.09, 0, -0.178)</code>.' },
+      ],
+      hints: ['Ask what the person is counted as in the year after: taking part, stopped, or neither.'],
+      explain: 'A participation ends by <code>stop_per_year</code> (a yearly probability), by non-responders (after a number of years on) or by <code>max_years</code>. The person can then be reached and start again from the next year on, counted from year 1, unless <code>never_before</code> or a recall interval says otherwise.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // E. The effects
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-fade-numeric', deck: 5, topic: 'Effects', level: 2,
+      source: '05_policies.qmd: "change_exposure(): afresh each year, and fade() after stopping"; policies.md 3.4 (change_exposure(), fade()); R/scenario_policy.R: change_exposure(), .apply_effect()',
+      title: 'After stopping: the fade',
+      type: 'number', answer: 31.2, tol: 0.01, unit: '',
+      prompt: 'A policy has <code>eligible(~ ..., never_before = TRUE)</code>, <code>participated(share = 0.5, max_years = 2)</code> and <code>change_exposure("bmi", relative = -0.10, after_stopping = fade(0.5, 0.25))</code>. A simulant starts in <b>2026</b>. Their BMI without the policy is <b>32</b> in every year. All numbers are ILLUSTRATIVE. What is their BMI in <b>2029</b>?',
+      wrong: [
+        { value: 30.4, why: 'That is 2028, the FIRST year after stopping (half of the change: 32 x (1 - 0.10 x 0.5)). 2029 is the second, which keeps a quarter.' },
+        { value: 28.8, why: 'That is the full change, 32 x 0.9, as in 2026 and 2027, while taking part. In 2029 they have stopped.' },
+        { value: 32, why: 'The change has not gone yet: <code>fade(0.5, 0.25)</code> keeps a share of it for TWO years after stopping (2028 and 2029).' },
+      ],
+      hints: [
+        'They take part in 2026 and 2027 (two years). 2028 is the first year without the policy.',
+        'In the j-th year after stopping the change is relative x fade[j]; it is applied afresh to each year\'s BMI.',
+      ],
+      explain: 'Each year, for each person: new = old x (1 + relative x k), with k = 1 while taking part and k = fade[j] in the j-th year after stopping (0 afterwards). 2026 and 2027: 32 x 0.9 = 28.8. 2028 (j = 1): 32 x (1 - 0.10 x 0.5) = 30.4. 2029 (j = 2): 32 x (1 - 0.10 x 0.25) = 31.2. From 2030: 32. The change is applied afresh each year to that year\'s value, so it does not add up year after year.',
+    },
+    {
+      id: 'd5-smoking-effect-log', deck: 5, topic: 'Effects', level: 2,
+      source: '05_policies.qmd: "The smoking effects", "The stages, and how each is weighted"; policies.md 3.4 (quit_smoking()), 7.2 (the stages `effect:<what>`); R/scenario_policy.R: quit_smoking(), .apply_effect(), cascade_table()',
+      title: 'What the smoking effect logs',
+      type: 'number', answer: 45, tol: 0, unit: 'people',
+      prompt: 'In one year, a policy has <b>1,000</b> participants, of whom <b>300</b> smoke (ILLUSTRATIVE). Its effect is <code>quit_smoking(share = 0.15)</code>. On average, how many people does the <code>effect:quit</code> stage of the cascade table hold for that year?',
+      wrong: [
+        { value: 1000, why: 'An exposure effect, such as <code>change_exposure()</code>, logs all its participants. A smoking effect logs only the people whose smoking it changed.' },
+        { value: 300, why: 'These are all the smokers, but only a share (15%) of the participants is drawn to quit.' },
+        { value: 150, why: '15% of the participants are drawn, but only those who smoke can quit: the non-smokers among them are not changed, so they are not counted.' },
+      ],
+      hints: ['A share of the participants is drawn; the current smokers among them quit. The stage holds the people whose smoking the effect changed.'],
+      explain: 'The effect draws a share (15%) of this year\'s participants, and the current smokers among them quit. The ledger holds the people whose smoking it changed: on average 15% of the 300 smokers = 45. (<code>effect:bmi</code>, an exposure effect, holds all its participants and those fading after stopping; <code>scale_disease()</code>\'s stage holds the participants it scaled.)',
+    },
+    {
+      id: 'd5-scale-disease', deck: 5, topic: 'Effects', level: 3,
+      source: '05_policies.qmd: "scale_disease(), and what \"dgns\" can and cannot do"; policies.md 3.4 (scale_disease()), 11 ("What a policy cannot do"); R/scenario_policy.R: scale_disease()',
+      title: 'What scale_disease() can and cannot do',
+      type: 'multi',
+      prompt: 'About <code>scale_disease("t2dm", "dgns", factor = 0.8)</code> and the other kinds of <code>scale_disease()</code> (the factors are ILLUSTRATIVE). Which statements are true?',
+      options: [
+        { text: 'It multiplies the probability that a case the engine has made is recorded this year: a factor below 1 delays recording.', correct: true, why: '<code>"dgns"</code> is the recording of a diagnosis; below 1 it delays it.' },
+        { text: 'A factor of 2 finds the undiagnosed cases at once.', correct: false, why: 'Above 1 it can do little where that probability is already high, and it cannot find cases at once: case finding is a planned engine effect, not something a policy can do yet.' },
+        { text: 'It changes WHEN a case is recorded, not who has the disease: to change who gets it, use kind <code>"incd"</code>.', correct: true, why: '<code>"incd"</code> is incidence; <code>"dgns"</code> acts on cases the engine has already made.' },
+        { text: '<code>kind</code> can also be <code>"dgns_cu"</code>, as for <code>scale_prb()</code>.', correct: false, why: '<code>scale_disease()</code> takes <code>"incd"</code>, <code>"dgns"</code> or <code>"mrtl"</code>, and nothing else.' },
+        { text: '<code>kind = "mrtl"</code> scales case fatality, and acts only while the person takes part: it ends at once when they stop.', correct: true, why: 'An effect acts while taking part. <code>fade()</code> belongs to <code>change_exposure()</code>: <code>scale_disease()</code> has no <code>after_stopping</code>.' },
+        { text: 'It can end a disease spell (remission), for example of depression.', correct: false, why: 'A policy cannot (yet) find undiagnosed cases at once, end a disease spell, change mortality directly, meet a national quota across chunks or change who is in the population.' },
+      ],
+      hints: ['The kinds are <code>"incd"</code>, <code>"dgns"</code> and <code>"mrtl"</code>. Think about what each one multiplies.'],
+      explain: '<code>scale_disease(disease, kind, factor)</code> multiplies a probability of the participants: <code>"incd"</code> incidence, <code>"mrtl"</code> case fatality, <code>"dgns"</code> the probability that a case the engine has made is recorded this year (delay, not detection). It acts while the person takes part; there is no fade for it. Finding cases at once and ending a spell are not things a policy can do yet.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // F. Population-wide policies
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-popwide-uses', deck: 5, topic: 'Population-wide policies', level: 2,
+      source: '05_policies.qmd: "A tax or a reformulation: everybody it applies to", "Common mistakes"; policies.md 5, 7.1, 11; R/scenario_policy.R: everyone(), policy(), .check_policies()',
+      title: 'What a population-wide policy can use',
+      type: 'multi',
+      prompt: 'A policy whose <code>reached</code> and <code>participated</code> are both <code>everyone()</code> is population-wide: a tax, a ban, a reformulation (the numbers below are ILLUSTRATIVE). Which of these can it use?',
+      options: [
+        { text: '<code>eligible = everyone(include_pre_entry = TRUE)</code>, so that it also acts on simulants not yet in the modelled ages.', correct: true, why: 'Their exposures are what the lagged relative risks read once they enter the model, so a change in exposure for the whole population should include them (the <code>alcohol_duty</code> example).' },
+        { text: 'An effect size that differs between people, such as <code>change_exposure("alcohol", relative = ~ c(-0.12, -0.11, -0.10, -0.09, -0.08)[as.integer(qimd)])</code>.', correct: true, why: 'Every number after <code>eligible()</code> can be a formula, evaluated each year for each person it applies to.' },
+        { text: '<code>eligible(~ age &gt;= 30, never_before = TRUE)</code> or <code>eligible(..., not_reached_within = 5)</code>.', correct: false, why: 'Refused when the policy is made: a population-wide policy keeps no history, so these cannot act. Give it a <code>participated()</code> stage if it must remember who took part.' },
+        { text: '<code>change_exposure("alcohol", relative = -0.1, after_stopping = fade(0.5))</code>.', correct: false, why: 'Refused when the policy is made: nobody stops, so <code>after_stopping</code> cannot act.' },
+        { text: 'A later policy that reads its history, such as <code>eligible(~ on("alcohol_duty"))</code>.', correct: false, why: 'Refused when the scenario is set: a population-wide policy has no columns of its own, so it keeps no history to read.' },
+      ],
+      hints: ['A population-wide policy "keeps no columns of its own and acts on every eligible row of each year from <code>from</code>".'],
+      explain: 'A population-wide policy has no memory: no columns of its own, no history to read, nobody who stops. It acts on every eligible row of each year from <code>from</code>, with the effect sizes it states (which may be formulas), and its cascade table has only <code>eligible</code> and its effects. A policy with a <code>participated()</code> stage, such as a ban with partial compliance, does keep a state.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // G. Chains of policies
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-order-of-policies', deck: 5, topic: 'Chains of policies', level: 3,
+      source: '05_policies.qmd: "Order in the list matters"; policies.md 4.1 (history of another policy), 6 ("Chains of policies"); R/scenario_policy.R: refer_to(), .check_policies()',
+      title: 'In which order are the policies listed?',
+      type: 'choice',
+      prompt: 'Three policies: <code>health_check</code> has <code>effect = list(refer_to("statins"), refer_to("weight_mgmt"))</code>; <code>statins</code> has <code>eligible(~ referred_by("health_check"))</code>; <code>weight_mgmt</code> has <code>eligible(~ referred_by("health_check") &amp; !ever_in("statins"))</code>. In which order can they be given to <code>update_scenario()</code>?',
+      options: [
+        { text: '<code>health_check, statins, weight_mgmt</code>', correct: true, why: 'A policy that refers must come BEFORE the policies it refers to, and a policy that reads the history of another (<code>ever_in("statins")</code>) must come AFTER it, so that its year is done. Only this order satisfies both rules.' },
+        { text: '<code>health_check, weight_mgmt, statins</code>', correct: false, why: '<code>weight_mgmt</code> reads the history of <code>statins</code>, which would run after it: the model stops and says to list <code>statins</code> before <code>weight_mgmt</code>.' },
+        { text: '<code>statins, health_check, weight_mgmt</code>', correct: false, why: '<code>health_check</code> refers to <code>statins</code>, which would run before it: the model stops and says to list <code>statins</code> after <code>health_check</code>.' },
+        { text: '<code>weight_mgmt, statins, health_check</code>', correct: false, why: 'Both referrals would go to policies listed before the one that refers.' },
+      ],
+      hints: ['Referring goes to a LATER policy. Reading another policy\'s history needs an EARLIER one.'],
+      explain: 'A referral lasts the year it is made, and the policy referred to must come later in the list. A rule that reads another policy\'s history (<code>on()</code>, <code>ever_in()</code>, <code>years_on()</code>, <code>years_since_stop()</code> with that policy\'s name) needs it listed earlier; a later one is refused. A policy of the same name twice, or a referral to a policy not in the scenario, is refused too.',
+    },
+    {
+      id: 'd5-referral-lapses', deck: 5, topic: 'Chains of policies', level: 2,
+      source: '05_policies.qmd: "A Health Check that refers people on"; policies.md 3.4 (refer_to()), 6 ("A referral lasts the year it is made"); R/scenario_policy.R: refer_to(), .run_policy()',
+      title: 'A referral lasts a year',
+      type: 'choice',
+      prompt: 'The health check refers a simulant to <code>statins</code> in 2026 (<code>refer_to("statins", if_ = ~ tchol &gt;= 5)</code>). The statins policy has <code>eligible(~ referred_by("health_check"))</code> and <code>reached(share = 0.3)</code> (the numbers are ILLUSTRATIVE). The simulant is not prescribed statins in 2026 (the 30% did not include them). What about 2027?',
+      options: [
+        { text: 'The referral has lapsed: <code>referred_by("health_check")</code> is not TRUE for them in 2027 unless the health check refers them again.', correct: true, why: 'A referral lasts the year it is made. The health check refers its participants of that year (in the guide\'s health check, which has <code>max_years = 1</code>, that is the year of the check).' },
+        { text: 'They stay eligible for statins until they are reached: the referral is remembered.', correct: false, why: 'Nothing remembers a referral beyond its year.' },
+        { text: 'They are eligible in 2027, with the same 30% chance, as long as they still have <code>tchol &gt;= 5</code>.', correct: false, why: 'The condition <code>if_</code> is read when the referring policy makes the referral, among its participants of that year; it is not re-evaluated for the policy referred to.' },
+      ],
+      hints: ['Ask who makes the referral, and in which years.'],
+      explain: 'A referral lasts the year it is made: the policy referred to reads it with <code>referred_by()</code> in that year only. The referring policy refers its participants of the year (those taking part, the starters included) for whom <code>if_</code> holds, and a <code>share</code> of them.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // H. Random numbers
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-nesting', deck: 5, topic: 'Random numbers', level: 3,
+      source: '05_policies.qmd: "The same draws in every scenario; raising a share adds people", "Where the nesting stops"; policies.md 8 ("Random numbers"); R/scenario_policy.R: the header comment, policy(streams = )',
+      title: 'Which people are the same in two scenarios?',
+      type: 'multi',
+      prompt: 'Each step of each policy draws random numbers tied to the person, the year and the policy\'s name, the same in every scenario (the numbers below are ILLUSTRATIVE). Which statements are true?',
+      options: [
+        { text: 'Raise <code>reached(share = 0.2)</code> to 0.4 (no recall interval, no cycle): everyone who has EVER started by a given year at 0.2 has also ever started by that year at 0.4.', correct: true, why: 'Raising a share adds people and never swaps them: the entries are nested.' },
+        { text: 'In the same comparison, everyone TAKING PART in a given year at 0.2 is also taking part that year at 0.4.', correct: false, why: 'The stock is not nested: someone who started earlier at 0.4 may have stopped by then.' },
+        { text: 'The same nesting of entries holds when the policy has <code>reached(cycle_years = 5, coverage = 0.8)</code>.', correct: false, why: 'With a recall interval or cycle, who is DUE differs between the scenarios, so the entries are not nested.' },
+        { text: 'Two scenarios that differ only in the SIZE of the effect reach and enrol the same people in the policy\'s first year.', correct: true, why: 'They draw the same numbers for the same people. Later they differ only where the effect changes a person\'s own course (survival, or a rule that reads something the effect moved).' },
+        { text: 'Adding a second effect to a policy does not change who the first effect acts on.', correct: true, why: 'Each effect\'s random numbers are named by the effect (<code>effect:bmi</code>, <code>effect:refer_statins</code>), not by its position.' },
+        { text: 'A policy and a hand-written function that do the same thing choose the same people.', correct: false, why: 'They differ by chance alone (other people are chosen), unless <code>policy(streams = )</code> names the same streams (for experts).' },
+      ],
+      hints: ['Nested means: everyone in the smaller scenario is also in the larger one. Ask whether that survives stopping, and who is due.'],
+      explain: 'Common random numbers: raising a share adds people to those who EVER started, and never swaps them, but only for a policy without a recall interval or cycle (who is due differs otherwise); the people taking part in a given year are not nested either way. Two scenarios that differ only in the effect reach and enrol the same people in the first year.',
+    },
+    {
+      id: 'd5-ban-propensity', deck: 5, topic: 'Random numbers', level: 3,
+      source: '05_policies.qmd: "A ban with partial compliance: propensity", "Propensity: the same people come first"; policies.md 5 (the tobacco ban), 8 ("Propensity"); scenarios/policy_examples/population_policies.R',
+      title: 'Complying with a ban: propensity',
+      type: 'number', answer: 0.1, tol: 0.001, unit: '%',
+      prompt: 'A generational ban is <code>policy("tobacco_ban", from = 2027, ..., reached = everyone(), participated = participated(share = 0.9), effect = prevent_smoking_initiation())</code>. Every year, everyone eligible is reached, and each person not yet taking part starts with probability 0.9, drawn afresh each year (no <code>propensity</code>); nobody stops. All numbers are ILLUSTRATIVE. What percentage of the people have still not started after <b>three</b> yearly draws?',
+      wrong: [
+        { value: 10, why: 'That is what <code>propensity = 1</code> gives: the same 10% never comply. Without it the draws are independent each year.' },
+        { value: 1, why: 'That is after TWO draws (0.1 x 0.1). Three draws give one more factor of 0.1.' },
+        { value: 30, why: 'Probabilities of independent draws multiply; they do not add: 10% + 10% + 10% would be 30%.' },
+      ],
+      hints: ['Each year a person misses with probability 0.1, independently of the other years.'],
+      explain: 'The yearly draws are independent, so the chance of missing all three is 0.1 x 0.1 x 0.1 = 0.001 = 0.1%: within a few years nearly everyone "complies". With <code>propensity = 1</code> the person\'s draws are the same every year (their own number for life), so the same 10% never comply, in every year and every scenario; in between, regular attenders tend to attend again.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // I. Running a policy
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-baseline-true', deck: 5, topic: 'Running a policy', level: 1,
+      source: '05_policies.qmd: "Running it: the baseline needs baseline = TRUE", "Common mistakes"; policies.md 2 ("Running it"), 11; R/scenario_policy.R: as_baseline(), cascade_table()',
+      title: 'What baseline = TRUE does',
+      type: 'multi',
+      prompt: 'You run <code>IMPACTncd$update_scenario(glp1, baseline = TRUE)</code> and then the baseline, <code>run(1:2, multicore = FALSE, "sc0")</code>. Which statements are true?',
+      options: [
+        { text: 'It gives the baseline the policy\'s own columns (such as <code>glp1_on_prvl</code>), at 0, so that every scenario in the output folder has the same columns of its own.', correct: true, why: 'The summaries take their list of columns from one of the scenarios, so every scenario must have the same columns of its own.' },
+        { text: 'It does nothing else: the baseline stays the world without the policy.', correct: true, why: 'The baseline cannot edit an exposure or scale a probability (guard G6): it only creates its columns, at 0.' },
+        { text: 'It is needed with every policy of every scenario that shares the output folder.', correct: true, why: 'A policy keeps its state in columns of its own, and every scenario of an output folder, the baseline too, must have the same ones.' },
+        { text: 'It makes <code>sc0</code> run the policy\'s steps, so that the baseline has a cascade table too.', correct: false, why: 'The baseline runs none of the steps and has no cascade ledger: <code>cascade_table()</code> never has rows for it.' },
+        { text: 'Without it the run of the policy stops with an error as soon as it starts.', correct: false, why: 'There is no error. A column one of the scenarios lacks is left out of the summaries, so the policy\'s own counts and costs can go missing from them: a silent mistake.' },
+        { text: 'It is needed only when the policy has costs.', correct: false, why: 'Every policy that keeps a state has its own columns (years taking part, years since stopping); costs add one more.' },
+      ],
+      hints: ['The baseline must be the world without the policy, and still match the other scenarios in its columns.'],
+      explain: 'A policy keeps its state in columns of its own, and every scenario of an output folder must have the same columns, because the summaries take their list of columns from one of them. <code>baseline = TRUE</code> creates those columns at 0 in <code>sc0</code> and does nothing else. Forgetting it gives no error.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // J. The cascade table
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-ct-weights', deck: 5, topic: 'The cascade table', level: 2,
+      source: '05_policies.qmd: "The stages, and how each is weighted"; policies.md 7.2 ("cascade_table()", the table of stages); R/scenario_policy.R: cascade_table()',
+      title: 'Stocks and flows',
+      type: 'multi',
+      prompt: 'In <code>cascade_table()</code> some stages are POPULATIONS (weighted by person-years, <code>wt_py</code>) and others are EVENTS (weighted by the start-of-year weight, <code>wt</code>). Which stages are weighted as a population?',
+      options: [
+        { text: '<code>eligible</code>', correct: true, why: 'People eligible this year: a stock, weighted by <code>wt_py</code>.' },
+        { text: '<code>due</code>', correct: true, why: 'The eligible who may be reached this year: a stock.' },
+        { text: '<code>participating</code>', correct: true, why: 'People taking part this year: a stock.' },
+        { text: '<code>cost</code>', correct: true, why: 'The policy\'s cost per person-year (<code>&lt;name&gt;_costs</code>), summed with <code>wt_py</code> as the costs summary does, in pounds.' },
+        { text: '<code>reached</code>', correct: false, why: 'People reached this year: an event, weighted by the start-of-year <code>wt</code>.' },
+        { text: '<code>started</code>', correct: false, why: 'People starting this year: an event.' },
+        { text: '<code>stopped</code>', correct: false, why: 'People stopping this year: an event.' },
+        { text: '<code>effect:bmi</code>', correct: false, why: 'The people the effect acted on this year: an event, weighted by <code>wt</code>.' },
+      ],
+      hints: ['A stock is "how many are there this year"; a flow is "how many did it this year".'],
+      explain: '<code>eligible</code>, <code>due</code>, <code>participating</code> and <code>cost</code> are weighted as a population (person-years, <code>wt_py</code>); <code>reached</code>, <code>started</code>, <code>stopped</code> and the <code>effect:&lt;what&gt;</code> stages as events (<code>wt</code>). The same rule is used by the summaries: events sum <code>wt</code>, populations and stocks sum <code>wt_py</code>.',
+    },
+    {
+      id: 'd5-ct-death-weight', deck: 5, topic: 'The cascade table', level: 3,
+      source: '05_policies.qmd: "The stages, and how each is weighted"; policies.md 7.2; R/scenario_policy.R: cascade_table() (wt_py is wt, halved for a simulant who dies in the year)',
+      title: 'Eligible people who die',
+      type: 'number', answer: 190000, tol: 0, unit: 'people',
+      prompt: 'In one stratum and year, <b>100</b> simulants are eligible and each has a weight <code>wt</code> of <b>2,000</b> (ILLUSTRATIVE). <b>10</b> of the 100 die during the year. What is <code>weighted</code> for the stage <code>eligible</code>?',
+      wrong: [
+        { value: 200000, why: 'That is the sum of <code>wt</code>, the weighting of an event. <code>eligible</code> is a stock, weighted by person-years: a simulant who dies in the year counts for half a year.' },
+        { value: 180000, why: 'The 10 who die are not left out: they were eligible for part of the year, and count for half.' },
+        { value: 100, why: '100 is the number of simulants (the column <code>simulants</code>), not the weighted number of people.' },
+      ],
+      hints: ['<code>wt_py</code> is <code>wt</code>, halved for a simulant who dies in the year.'],
+      explain: '<code>eligible</code>, <code>due</code> and <code>participating</code> are weighted by person-years: <code>wt_py</code> is <code>wt</code>, halved for a simulant who dies in the year. 90 x 2,000 + 10 x 1,000 = 190,000. The events (<code>reached</code>, <code>started</code>, <code>stopped</code>, the effects) are weighted by <code>wt</code> itself: the same 100 people reached would give 200,000.',
+    },
+    {
+      id: 'd5-ct-share', deck: 5, topic: 'The cascade table', level: 2,
+      source: '05_policies.qmd: "cascade_table(): one row per stage"; policies.md 7.2 (the columns of the table: `share_of_previous`); R/scenario_policy.R: cascade_table()',
+      title: 'share_of_previous',
+      type: 'choice',
+      prompt: 'In the table returned by <code>cascade_table()</code>, what is <code>share_of_previous</code> on the row of the stage <code>started</code>?',
+      options: [
+        { text: 'The people who started divided by the people REACHED, from start-of-year weights.', correct: true, why: 'On the <code>reached</code> row it is reached / due; on the <code>started</code> row, started / reached.' },
+        { text: 'The people who started divided by the people ELIGIBLE.', correct: false, why: 'The share is of the stage before: for <code>started</code> that is <code>reached</code>, not <code>eligible</code>.' },
+        { text: 'The people who started divided by the people DUE.', correct: false, why: '<code>due</code> is the stage before <code>reached</code>: the share of <code>reached</code> is reached / due.' },
+        { text: 'The people who started divided by the people PARTICIPATING.', correct: false, why: '<code>participating</code> includes people who started in earlier years; the share of <code>started</code> is of those reached.' },
+      ],
+      hints: ['The cascade runs eligible, due, reached, started: each row\'s share is of the stage just before it.'],
+      explain: '<code>share_of_previous</code> is reached / due on the <code>reached</code> row and started / reached on the <code>started</code> row, both from start-of-year weights (<code>wt</code>) of the two stages.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // K. Previewing a policy
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-preview-limits', deck: 5, topic: 'Previewing a policy', level: 3,
+      source: '05_policies.qmd: "cascade_ledger() and cascade_preview(): counts without simulating"; policies.md 10 ("A preview without simulating"); R/scenario_policy.R: cascade_preview(), cascade_ledger()',
+      title: 'What cascade_preview() can and cannot tell you',
+      type: 'multi',
+      prompt: '<code>pv &lt;- cascade_preview(IMPACTncd, glp1, scenario = "sc0")</code> and <code>cascade_ledger(pv)</code>. Which statements are true?',
+      options: [
+        { text: 'It runs the policy\'s steps on the baseline\'s stored lifecourse with the same random numbers as a run, so its counts are exactly a run\'s in the policy\'s first year.', correct: true, why: 'No simulation: the stored lifecourse of <code>sc0</code> is the starting point.' },
+        { text: 'Its counts stay a run\'s only until a participant\'s own course would change (survival, or a rule that reads something the effect moved).', correct: true, why: 'Disease, deaths and smoking stay the stored run\'s.' },
+        { text: 'It counts the smoking effects, it does not simulate them.', correct: true, why: 'A preview counts who a smoking effect would change; the smoking state is the stored run\'s.' },
+        { text: 'On a simulant\'s first stored rows, a rule that reads a disease finds no previous year (not eligible), where a run reads the warm-up or pre-entry row.', correct: true, why: 'The lifecourse has no row before the first simulated year or before an entrant\'s first modelled year. A policy that acts from the first simulated year is previewed short of a run in those rows.' },
+        { text: 'It simulates the effect: a policy on BMI changes the stored disease and death outcomes in the preview.', correct: false, why: 'The preview does not simulate: disease, deaths and smoking stay the stored run\'s.' },
+        { text: 'A rule that reads <code>ethn11</code> can be previewed on a lifecourse written with the default <code>cols_for_output</code>.', correct: false, why: 'The lifecourse keeps only the columns in <code>cols_for_output</code> (and those with the output suffixes), so <code>ethn11</code> must be added to it before the baseline runs. The preview names any column it lacks.' },
+        { text: '<code>cascade_ledger(pv)</code> gives weighted counts by stratum, like <code>cascade_table()</code>.', correct: false, why: 'It gives the raw ledger: one row per policy, stage, year and simulant (<code>pid</code>), unweighted. Count it yourself, for example <code>[, .N, keyby = .(year, stage)]</code>; weighted counts by stratum come from <code>cascade_table()</code> on a run.' },
+      ],
+      hints: ['A preview re-uses what the baseline already simulated. What does that leave unchanged?'],
+      explain: '<code>cascade_preview()</code> runs the policies\' steps on a stored lifecourse, with the same random numbers as a run: the counts are exactly a run\'s in the policy\'s first year, and stay so until a participant\'s own course would change. Its limits: the first rows of each simulant have no previous disease state; the smoking effects are counted, not simulated; and every column the policies read must be in the stored lifecourse (<code>cols_for_output</code>).',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // L. Common mistakes
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-silent-mistakes', deck: 5, topic: 'Common mistakes', level: 2,
+      source: '05_policies.qmd: "Common mistakes"; policies.md 4.1, 4.2, 11 ("Rules and common mistakes"); R/scenario_policy.R: .freeze_formula(), .spec(), policy()',
+      title: 'Which mistakes are silent?',
+      type: 'multi',
+      prompt: 'Most mistakes in a policy stop the run with a message. Which of these give <b>no error</b>, so that you must catch them by reading the printed policy and the cascade table? (The numbers are ILLUSTRATIVE.)',
+      options: [
+        { text: '<code>eligible(~ ethn11 == "Indian")</code>: a misspelt label.', correct: true, why: 'Silent: the labels are in lower case, so the rule matches nobody. (<code>cascade_table()</code> warns later, if nobody was eligible in any year.)' },
+        { text: '<code>threshold &lt;- 30</code> after making a policy whose rule reads <code>~ bmi &gt;= threshold</code> (it was 35 when the policy was made).', correct: true, why: 'Silent: a value of your own is COPIED into the policy when the policy is made, so the policy still uses 35. Make the policy again.' },
+        { text: 'Running <code>IMPACTncd$clear_scenario()</code> and then the baseline, instead of <code>update_scenario(glp1, baseline = TRUE)</code>.', correct: true, why: 'Silent: the baseline then lacks the policy\'s own columns, and the policy\'s counts and costs can go missing from the summaries.' },
+        { text: '<code>reached(share = 20)</code>', correct: false, why: 'Stops at once: a share must be a number between 0 and 1, or a formula giving one per person.' },
+        { text: '<code>policy("glp1", from = 26, ...)</code>', correct: false, why: 'Stops at once: <code>from</code> is a calendar year, such as 2026.' },
+        { text: '<code>update_scenario(statins, health_check)</code> when <code>health_check</code> refers to <code>statins</code>.', correct: false, why: 'Stops at once, naming the policy to list later.' },
+      ],
+      hints: ['A mistake is silent when the code is valid but means something else: a label, a copy, a missing column.'],
+      explain: 'The silent mistakes: a misspelt group label (nobody matches), the short year inside a formula (<code>year &gt;= 30</code> is TRUE in every year; <code>from = 26</code> is refused), a value of your own changed after the policy was made, forgetting <code>baseline = TRUE</code>, and declining that is not remembered unless you say so. Print the policy, then check the cascade table\'s <code>eligible</code> counts.',
+    },
+
+    {
+      id: 'd5-policy-names', deck: 5, topic: 'Common mistakes', level: 2,
+      source: '05_policies.qmd: "Running it: the baseline needs baseline = TRUE", "Common mistakes"; policies.md 7.1 (the policy\'s own columns), 11, 12; R/scenario_policy.R: policy()',
+      title: 'Which policy names are accepted?',
+      type: 'multi',
+      prompt: 'The name of a policy is also the start of the names of its own columns (<code>glp1_on_prvl</code>, <code>glp1_off_prvl</code>, ...). Which of these names does <code>policy()</code> accept?',
+      options: [
+        { text: '<code>"glp1"</code>', correct: true, why: 'Lower case letters and digits, starting with a letter.' },
+        { text: '<code>"stop_smoking"</code>', correct: true, why: 'Underscores are allowed.' },
+        { text: '<code>"GLP1"</code>', correct: false, why: 'The name must be in lower case letters, digits and underscores: the model stops with a message that gives <code>"glp1"</code> as an example.' },
+        { text: '<code>"2027_tax"</code>', correct: false, why: 'The name must start with a letter.' },
+        { text: '<code>"newtown_health"</code>', correct: false, why: 'The name must not contain <code>wt</code> (<code>ne<b>wt</b>own</code>): the standardised summaries replace every <code>wt</code> in a query by <code>wt_esp</code>, so a column name that holds it would break them.' },
+        { text: '<code>"rank_check"</code>', correct: false, why: 'Names starting with <code>rank</code> or <code>prb_</code> are reserved for the model\'s own columns.' },
+      ],
+      hints: ['The name must be lower case letters, digits and underscores, start with a letter, and avoid two reserved patterns.'],
+      explain: 'A policy\'s name must be lower case letters, digits and <code>_</code>, starting with a letter; it must not contain <code>wt</code> (the standardised summaries rename <code>wt</code>) and must not start with <code>rank</code> or <code>prb_</code> (reserved for the model\'s own columns). The model stops at once, when the policy is made.',
+    },
+
+    // ---------------------------------------------------------------------------------------------------------------------
+    // M. Bugs: find the wrong line
+    // ---------------------------------------------------------------------------------------------------------------------
+    {
+      id: 'd5-bug-from-labels', deck: 5, topic: 'Common mistakes', level: 2,
+      source: '05_policies.qmd: "A tax or a reformulation: everybody it applies to", "Spelling the groups", "Common mistakes"; policies.md 4.2, 5, 12 (policy(): `from` / `to` are calendar years); R/scenario_policy.R: policy(), .chk_year()',
+      title: 'A minimum unit price: two wrong lines',
+      type: 'bug',
+      prompt: 'This population-wide policy is meant to lower alcohol by 8% (ILLUSTRATIVE) from 2027, in the two most deprived fifths of the population. Two lines are wrong. Click them.',
+      code: [
+        'mup <- policy("mup", from = 27,',
+        '  eligible = eligible(~ qimd %in% c("1", "2")),',
+        '  reached = everyone(), participated = everyone(),',
+        '  effect = change_exposure("alcohol", relative = -0.08))',
+      ].join('\n'),
+      bad: [1, 2],
+      why: {
+        1: '<code>from</code> is a CALENDAR year: <code>from = 27</code> stops <code>policy()</code> with "`from` must be a calendar year, e.g. 2026". (<code>yr</code> in a hand-written scenario function is the short year; a policy takes the long one.)',
+        2: 'The labels of <code>qimd</code> are <code>"1 most deprived"</code>, <code>"2"</code>, <code>"3"</code>, <code>"4"</code> and <code>"5 least deprived"</code>. No label is <code>"1"</code>, so this rule matches only the second fifth, with no error. Write <code>qimd %in% c("1 most deprived", "2")</code> or <code>as.integer(qimd) &lt;= 2</code>.',
+        3: 'A policy whose reached and participated steps are <code>everyone()</code> is population-wide: it keeps no state of its own and acts on every eligible row of each year from <code>from</code>.',
+        4: 'A relative change of -0.08 is 8% lower (a fraction, not a percentage). Alcohol is an integer exposure, so the model rounds the changed value to a whole number.',
+      },
+      hints: ['One line stops the run at once with a message; the other raises no error at all.'],
+      explain: 'A policy\'s years are calendar years (<code>from = 2027</code>), unlike <code>yr</code> in a hand-written function. A factor column is compared with its labels, spelt exactly: a wrong label raises no error and matches nobody (here, the most deprived fifth is left out).',
+    },
+    {
+      id: 'd5-bug-smoking-effect', deck: 5, topic: 'Effects', level: 2,
+      source: '05_policies.qmd: "The smoking effects"; policies.md 3.4 (the smoking effects); R/scenario_policy.R: change_exposure(), quit_smoking()',
+      title: 'Making smokers quit: the wrong line',
+      type: 'bug',
+      prompt: 'This policy is meant to make current smokers quit: of those eligible, 10% are reached each year, 60% of those take part for one year (ILLUSTRATIVE). One line is wrong. Click it.',
+      code: [
+        'quit_clinic <- policy("quit_clinic", from = 2026,',
+        '  eligible = eligible(~ smok_status == 4),',
+        '  reached = reached(share = 0.1),',
+        '  participated = participated(share = 0.6, max_years = 1),',
+        '  effect = change_exposure("smok_status", set_to = 3))',
+      ].join('\n'),
+      bad: [5],
+      why: {
+        1: 'A name in lower case letters, digits and underscores, and a calendar year.',
+        2: '<code>smok_status</code> is an integer exposure (1 never, 2 ex-occasional, 3 ex, 4 current): 4 is a current smoker. A formula reads this year\'s value by its plain name.',
+        3: 'Each year, 10% of the eligible are reached.',
+        4: '60% of those reached start, and take part for one year.',
+        5: 'Smoking status cannot be set with <code>change_exposure()</code>: it stops with "`smok_status` is part of the smoking state, which policies change with quit_smoking(), prevent_smoking_initiation() and prevent_smoking_relapse()" (they keep the smoking histories consistent). Use <code>effect = quit_smoking()</code>: the current smokers among the participants quit, and the smoking model carries them on, relapse included.',
+      },
+      hints: ['Smoking has its own effects, which keep the four columns of the smoking state consistent.'],
+      explain: 'The smoking state (status, cigarettes, durations) is never set directly: a policy changes it with <code>quit_smoking()</code>, <code>prevent_smoking_initiation()</code> and <code>prevent_smoking_relapse()</code>. Height and weight cannot be changed either (change BMI).',
+    },
+    {
+      id: 'd5-bug-if', deck: 5, topic: 'What a formula can read', level: 3,
+      source: '05_policies.qmd: "Every number after eligible() can be a formula"; policies.md 4 ("Differences between people"); R/scenario_policy.R: .value_of(), .eval_rule()',
+      title: 'A share that differs between people: the wrong line',
+      type: 'bug',
+      prompt: 'Statins are prescribed to more people with a total cholesterol of 7 or more (ILLUSTRATIVE numbers), and the older participants stop more often. One line is wrong. Click it.',
+      code: [
+        'statins <- policy("statins", from = 2026,',
+        '  eligible = eligible(~ age >= 40 & age <= 74),',
+        '  reached = reached(share = ~ if (tchol >= 7) 0.6 else 0.3),',
+        '  participated = participated(share = 0.8, stop_per_year = ~ ifelse(age >= 75, 0.3, 0.2)),',
+        '  effect = change_exposure("tchol", relative = -0.2))',
+      ].join('\n'),
+      bad: [3],
+      why: {
+        1: 'A name in lower case, a calendar year.',
+        2: 'A rule gives one TRUE or FALSE per person: <code>&amp;</code> combines the two conditions person by person.',
+        3: '<code>if</code> takes ONE TRUE or FALSE, not one per person. A formula is evaluated for many people at once: R 4.2 or later stops with "the condition has length &gt; 1", which the model reports with the policy\'s name and the argument. Use <code>ifelse(tchol &gt;= 7, 0.6, 0.3)</code>.',
+        4: '<code>ifelse()</code> gives one value per person: the older participants stop more often. People start aged up to 74 and get older while they take part, so the age-75 branch is reachable.',
+        5: 'A 20% lower total cholesterol while taking part.',
+      },
+      hints: ['A formula must give one value per person. Which line gives one value for everybody?'],
+      explain: 'Every number after <code>eligible()</code> can be a formula that gives one value per person (or one for everybody), within the argument\'s range. Use <code>ifelse()</code>, a vector indexed by <code>as.integer(qimd)</code>, or arithmetic, never <code>if</code>.',
+    },
+    {
+      id: 'd5-bug-numbers', deck: 5, topic: 'Common mistakes', level: 3,
+      source: '05_policies.qmd: "reached(): a share each year, or exactly so many", "Every number after eligible() can be a formula"; policies.md 3.2, 3.4, 11; R/scenario_policy.R: reached(), change_exposure(), .spec(), print.impact_policy()',
+      title: 'Shares and fractions: two wrong lines',
+      type: 'bug',
+      prompt: 'The intended policy (ILLUSTRATIVE numbers): each year, 20% of the eligible are reached, and BMI is 17.8% lower while taking part. Two lines are wrong, and only one of them stops with an error. Click them.',
+      code: [
+        'glp1 <- policy("glp1", from = 2026,',
+        '  eligible = eligible(~ bmi >= 35 & dgns("t2dm"), never_before = TRUE),',
+        '  reached = reached(share = 20),',
+        '  participated = participated(share = 0.5, stop_per_year = 0.25),',
+        '  effect = change_exposure("bmi", relative = -0.0178, floor = 14))',
+      ].join('\n'),
+      bad: [3, 5],
+      why: {
+        1: 'A name in lower case, a calendar year.',
+        2: 'A BMI of 35 or more and a recorded diagnosis of type 2 diabetes at the start of the year; <code>never_before = TRUE</code> keeps out those who took part before.',
+        3: 'A share is a probability between 0 and 1: <code>share = 20</code> stops <code>reached()</code> with "`share` must be a number between 0 and 1, or a one-sided formula giving one per person". Write <code>0.2</code>.',
+        4: '50% of those reached start; a quarter of the participants stop each year.',
+        5: '<code>relative = -0.178</code> is 17.8% lower; <code>-0.0178</code> is 1.78% lower, a slip of one decimal place. It is a valid change (any number from -1, a fall to 0, upwards), so nothing stops it. Printing the policy shows it: <code>bmi -1.78% (at least 14) while taking part</code>. (A percentage written as such, <code>relative = -17.8</code>, would stop: a relative change below -1 is refused.)',
+      },
+      hints: ['One of the two numbers is rejected when the policy is made. The other is a valid number that means something else.'],
+      explain: 'Shares are fractions between 0 and 1, and <code>relative</code> is a fraction too (-0.178 for 17.8% lower). A share outside 0 to 1, or a relative change below -1, stops the policy being made; a valid number in the wrong place does not. Print the policy before you run anything: it states the four steps in words.',
+    },
+    {
+      id: 'd5-bug-workflow', deck: 5, topic: 'Running a policy', level: 2,
+      source: '05_policies.qmd: "Running it: the baseline needs baseline = TRUE"; policies.md 2 ("Running it"), 7.2, 11; R/scenario_policy.R: as_baseline(), cascade_table()',
+      title: 'Running a policy: two wrong lines',
+      type: 'bug',
+      prompt: 'The policy <code>glp1</code> is made. This script runs the baseline and the policy and then reads what the policy did. Two lines are wrong, one of them without any error. Click them.',
+      code: [
+        'IMPACTncd$clear_scenario()',
+        'IMPACTncd$run(1:2, multicore = FALSE, "sc0")',
+        'IMPACTncd$update_scenario(glp1)',
+        'IMPACTncd$run(1:2, multicore = FALSE, "glp1")',
+        'cascade_table(IMPACTncd, "sc0")',
+      ].join('\n'),
+      bad: [1, 5],
+      why: {
+        1: 'For a scenario of policies the baseline is registered with <code>update_scenario(glp1, baseline = TRUE)</code>, which gives <code>sc0</code> the policy\'s own columns, at 0. <code>clear_scenario()</code> gives it none: no error, but the summaries leave out a column one of the scenarios lacks, so the policy\'s own counts and costs can go missing.',
+        2: 'The baseline runs first, and is called <code>sc0</code>.',
+        3: 'The policy is registered as the scenario function (without <code>baseline = TRUE</code>, which is for the baseline only).',
+        4: 'The policy is run under a name of its own.',
+        5: 'The baseline has no cascade ledger (it runs none of the policy\'s steps): <code>cascade_table()</code> warns that there is no ledger for <code>sc0</code> and returns nothing. Ask for the policy\'s scenario, <code>"glp1"</code>.',
+      },
+      hints: ['What does the baseline need so that it has the same columns as the policy\'s scenario? And which scenario has a ledger?'],
+      explain: 'Register the baseline with <code>update_scenario(policy, baseline = TRUE)</code> and run it first, as <code>sc0</code>; register the policy and run it under its own name; read what it did with <code>cascade_table(IMPACTncd, "glp1")</code>. The baseline never has a ledger.',
+    },
+    {
+      id: 'd5-bug-ct-sum', deck: 5, topic: 'The cascade table', level: 3,
+      source: '05_policies.qmd: "cascade_table(): one row per stage", "The stages, and how each is weighted"; policies.md 7.2 ("One row per scenario, iteration, policy, year, stratum and stage"); scenarios/policy_examples/glp1_policy.R',
+      title: 'People who started, by year: the wrong line',
+      type: 'bug',
+      prompt: 'You ran two iterations (<code>run(1:2, ...)</code>) of the policy <code>glp1</code> and want the number of people in England who started it in each year. One line gives numbers twice as big as they should be. Click it.',
+      code: [
+        'ct <- cascade_table(IMPACTncd, "glp1", by = character())',
+        'started <- ct[policy == "glp1" & stage == "started"]',
+        'per_year <- started[, .(people = sum(weighted)), keyby = year]',
+        'per_year[year == 2030, people]',
+      ].join('\n'),
+      bad: [3],
+      why: {
+        1: '<code>by = character()</code> gives England as a whole: one row per scenario, iteration (<code>mc</code>), policy, year and stage.',
+        2: 'Selects the rows of the stage <code>started</code> (an event, weighted by <code>wt</code>).',
+        3: 'The table has one row per ITERATION. Summing <code>weighted</code> over the rows adds the iterations up: with two iterations the answer is twice as big. Take the mean or the median over the iterations instead, for example <code>.(people = mean(weighted))</code>, as the example scripts do.',
+        4: 'One number for 2030.',
+      },
+      hints: ['How many rows does <code>started</code> have for each year?'],
+      explain: 'The cascade table has one row per scenario, iteration, policy, year, stratum and stage. Each iteration is a complete run of the model, so a number for England is the mean (or median) of <code>weighted</code> over the iterations, not the sum.',
+    },
+  );
+})();
+</script>
+<script>
+/* src/bank_deck5b.js */
+// docs/user_docs/slides/exercises/src/bank_deck5b.js -- the CODE exercises of deck 5 (05_policies.qmd: scenarios as policies).
+// The trainee writes a policy(); the practice model runs it (src/mockpolicy.js, checked against the package's year step by
+// tests/run_tests.js policy) and compares it with the model answer, person by person. Format: README.md, "Writing an
+// exercise". Graded by tests/run_tests.js (bank). Sources: docs/user_docs/policies.md, the help pages (?policy, ?eligible,
+// ?reached, ?participated, ?change_exposure), scenarios/policy_examples/ and scenarios/GLP1/simulate_GLP1_policy.R.
+// Every number is ILLUSTRATIVE.
+globalThis.EXERCISES = globalThis.EXERCISES || [];
+(function () {
+  // What the twelve people cannot pin is read from the trainee's policies, P (README, "requires" in a policy exercise):
+  // val() evaluates one argument on rows the exercise describes (MockPolicy.probe()), same() compares with the prompt's values.
+  const val = (P, get, people) => { const q = P && P[0]; const x = q ? get(q) : undefined; return x === undefined ? null : globalThis.MockPolicy.probe(q, x, people || [{}]); };
+  const same = (xs, ys) => !!xs && xs.length === ys.length && xs.every((x, k) => (typeof ys[k] === 'number' ? typeof x === 'number' && Math.abs(x - ys[k]) < 1e-9 : x === ys[k]));
+  const xeff = (q, x) => q.effect.find((e) => e.type === 'exposure' && e.exposure === x) || {};
+  const near = (xs, y, tol) => !!xs && xs.every((x) => typeof x === 'number' && Math.abs(x - y) <= tol);
+  const req = (title, msg, test) => ({ test, title, msg: msg + ' The twelve people of the practice model cannot show this one, so the page reads it from your policy.' });
+  const POLICY_NOTE = 'Write ONE <code>policy(...)</code>: the page runs it from its first year to 2030 on the twelve people of the practice model, as <code>IMPACTncd$update_scenario()</code> would, and compares it with the model answer.';
+  globalThis.EXERCISES.push(
+    {
+      id: 'd5-code-glp1', deck: 5, topic: 'The four steps', level: 1,
+      source: '05_policies.qmd: "The GLP-1 policy"; policies.md 1 and 3; ?policy; scenarios/GLP1/simulate_GLP1_policy.R',
+      title: 'A drug in four steps',
+      type: 'code', mode: 'policy',
+      prompt: 'Write a policy <code>"wl_drug"</code> from 2026: <b>eligible</b>: a BMI of 30 or more and a recorded diagnosis of hypertension or type 2 diabetes at the start of the year, and never on the drug before; <b>reached</b>: half of the eligible each year; <b>participated</b>: 60% of those reached start, and a fifth of those on it stop each year; <b>effect</b>: BMI 15% lower while on it (at least 14). ' + POLICY_NOTE,
+      starter: 'policy("wl_drug", from = 2026,\n  eligible = eligible(~ ),\n  reached = reached(),\n  participated = participated(),\n  effect = change_exposure())\n',
+      solution: 'policy("wl_drug", from = 2026,\n  eligible = eligible(~ bmi >= 30 & (dgns("htn") | dgns("t2dm")), never_before = TRUE),\n  reached = reached(share = 0.5),\n  participated = participated(share = 0.6, stop_per_year = 0.2),\n  effect = change_exposure("bmi", relative = -0.15, floor = 14))',
+      hints: [
+        'A rule is a formula: <code>eligible(~ bmi >= 30 & ...)</code>. <code>dgns("htn")</code> is a recorded diagnosis at the start of the year.',
+        '15% lower is <code>relative = -0.15</code>; "never before" is <code>never_before = TRUE</code>.',
+      ],
+      explain: 'Each step is a function of its own: <code>eligible()</code> takes a rule (a formula, evaluated for each person each year; <code>dgns()</code> reads the start of the year), <code>reached()</code> a share, <code>participated()</code> a share and how people stop, and the effect says what changes while they take part. <code>relative = -0.15</code> is 15% lower, applied afresh each year to that year\'s value, so it does not add up.',
+      requires: [
+        { test: (A, RP, P) => same(val(P, (q) => q.participated.stop_per_year), [0.2]), title: 'A fifth stop each year', msg: 'A fifth of those on the drug stop each year: <code>participated(..., stop_per_year = 0.2)</code>. The twelve people of the practice model cannot show this one, so the page reads it from your policy.' },
+        { test: (A, RP, P) => !!(P && P[0] && P[0].eligible.never_before === true), title: 'Never on the drug before', msg: 'Only people never on the drug before are eligible: <code>eligible(..., never_before = TRUE)</code>. The twelve people of the practice model cannot show this one, so the page reads it from your policy.' },
+        req('A BMI of 30 or more', 'A BMI of exactly 30 is eligible (with a diagnosis): <code>bmi &gt;= 30</code>, not <code>bmi &gt; 30</code>.',
+          (A, RP, P) => same(val(P, (q) => q.eligible.rule, [{ bmi: 29.9, htn_dgns: 1 }, { bmi: 30, htn_dgns: 1 }, { bmi: 30, t2dm_dgns: 1 }, { bmi: 35 }]), [false, true, true, false])),
+        req('Half reached', 'Half of the eligible are reached each year: <code>reached(share = 0.5)</code>.', (A, RP, P) => same(val(P, (q) => q.reached.share), [0.5])),
+        req('60% start', '60% of those reached start: <code>participated(share = 0.6, ...)</code>.', (A, RP, P) => same(val(P, (q) => q.participated.share), [0.6])),
+        { test: (A, RP, P) => same(val(P, (q) => xeff(q, 'bmi').floor), [14]), title: 'BMI at least 14', msg: 'The change never takes BMI below 14: <code>change_exposure("bmi", ..., floor = 14)</code>. The twelve people of the practice model cannot show this one, so the page reads it from your policy.' },
+      ],
+      tests: {
+        pass: [
+          'policy("wl_drug", from = 2026, eligible = eligible(~ (dgns("t2dm") | dgns("htn")) & bmi >= 30, never_before = TRUE), reached = reached(0.5), participated = participated(0.6, stop_per_year = 1/5), effect = change_exposure("bmi", relative = -0.15, floor = 14))',
+        ],
+        fail: [
+          { code: 'policy("wl_drug", from = 2026, eligible = eligible(~ bmi >= 30 & (dgns("htn") | dgns("t2dm")), never_before = TRUE), reached = reached(share = 0.5), participated = participated(share = 0.6, stop_per_year = 0.2), effect = change_exposure("bmi", relative = 0.85, floor = 14))', expect: ['diff'] },
+          { code: 'policy("wl_drug", from = 2026, eligible = eligible(~ bmi >= 30 & (dgns("htn") | dgns("t2dm")), never_before = TRUE), reached = reached(share = 50), participated = participated(share = 0.6, stop_per_year = 0.2), effect = change_exposure("bmi", relative = -0.15, floor = 14))', expect: ['run:`share` must be a number between 0 and 1'] },
+          { code: 'policy("wl_drug", from = 26, eligible = eligible(~ bmi >= 30 & (dgns("htn") | dgns("t2dm")), never_before = TRUE), reached = reached(share = 0.5), participated = participated(share = 0.6, stop_per_year = 0.2), effect = change_exposure("bmi", relative = -0.15, floor = 14))', expect: ['run:`from` must be a calendar year'] },
+          { code: 'policy("wl_drug", from = 2026, eligible = eligible(~ bmi >= 30 & (dgns("htn") | dgns("t2dm")), never_before = TRUE), reached = reached(share = 0.5), participated = participated(share = 0.6, stop_per_year = 0.25), effect = change_exposure("bmi", relative = -0.15, floor = 14))', expect: ['requirement'] },
+          { code: 'policy("wl_drug", from = 2026, eligible = eligible(~ bmi >= 30 & (dgns("htn") | dgns("t2dm"))), reached = reached(share = 0.5), participated = participated(share = 0.6, stop_per_year = 0.2), effect = change_exposure("bmi", relative = -0.15, floor = 14))', expect: ['requirement'] },
+          { code: 'policy("wl_drug", from = 2026, eligible = eligible(~ bmi > 30 & (dgns("htn") | dgns("t2dm")), never_before = TRUE), reached = reached(share = 0.5), participated = participated(share = 0.6, stop_per_year = 0.2), effect = change_exposure("bmi", relative = -0.15, floor = 14))', expect: ['requirement'] },
+          { code: 'policy("wl_drug", from = 2026, eligible = eligible(~ bmi >= 30 & (dgns("htn") | dgns("t2dm")), never_before = TRUE), reached = reached(share = 0.55), participated = participated(share = 0.6, stop_per_year = 0.2), effect = change_exposure("bmi", relative = -0.15, floor = 14))', expect: ['requirement'] },
+          { code: 'policy("wl_drug", from = 2026, eligible = eligible(~ bmi >= 30 & (dgns("htn") | dgns("t2dm")), never_before = TRUE), reached = reached(share = 0.5), participated = participated(share = 0.65, stop_per_year = 0.2), effect = change_exposure("bmi", relative = -0.15, floor = 14))', expect: ['requirement'] },
+          { code: 'policy("wl_drug", from = 2026, eligible = eligible(~ bmi >= 30 & (dgns("htn") | dgns("t2dm")), never_before = TRUE), reached = reached(share = 0.5), participated = participated(share = 0.6, stop_per_year = 0.2), effect = change_exposure("bmi", relative = -0.15))', expect: ['requirement'] },
+          { code: 'policy("wl_drug", from = 2026, eligible = eligible(bmi >= 30, never_before = TRUE), reached = reached(share = 0.5), participated = participated(share = 0.6, stop_per_year = 0.2), effect = change_exposure("bmi", relative = -0.15, floor = 14))', expect: ['run:'] },
+        ],
+      },
+    },
+    {
+      id: 'd5-code-uptake-quintile', deck: 5, topic: 'Differences between people', level: 2,
+      source: '05_policies.qmd: "Every number after eligible() can be a formula"; policies.md 4; ?participated',
+      title: 'Uptake by deprivation',
+      type: 'code', mode: 'policy',
+      prompt: 'A weight-management programme <code>"wm"</code> from 2026 for people with a BMI of 28 or more: everyone eligible is reached each year; uptake is 30% in the most deprived quintile, then 40%, 50%, 60% and 70% in the least deprived; a one-off (one year of taking part); BMI 4% lower in that year. ' + POLICY_NOTE,
+      starter: 'policy("wm", from = 2026,\n  eligible = eligible(~ bmi >= 28),\n  reached = everyone(),\n  participated = participated(),\n  effect = change_exposure("bmi", relative = -0.04))\n',
+      solution: 'policy("wm", from = 2026,\n  eligible = eligible(~ bmi >= 28),\n  reached = everyone(),\n  participated = participated(share = ~ c(0.3, 0.4, 0.5, 0.6, 0.7)[as.integer(qimd)], max_years = 1),\n  effect = change_exposure("bmi", relative = -0.04))',
+      hints: [
+        'Any number after <code>eligible()</code> can be a formula, evaluated for each person: <code>share = ~ ...</code>.',
+        '<code>as.integer(qimd)</code> is the quintile\'s number, 1 (most deprived) to 5: index a vector of five shares with it. A one-off is <code>max_years = 1</code>.',
+      ],
+      requires: [
+        req('A BMI of 28 or more', 'A BMI of exactly 28 is eligible: <code>bmi &gt;= 28</code>.', (A, RP, P) => same(val(P, (q) => q.eligible.rule, [{ bmi: 27.9 }, { bmi: 28 }]), [false, true])),
+        { test: (A, RP, P) => same(val(P, (q) => q.participated.share, [1, 2, 3, 4, 5].map((k) => ({ qimd: k }))), [0.3, 0.4, 0.5, 0.6, 0.7]), title: 'The uptake of each quintile', msg: 'Uptake is 30%, 40%, 50%, 60% and 70% from the most to the least deprived quintile: <code>share = ~ c(0.3, 0.4, 0.5, 0.6, 0.7)[as.integer(qimd)]</code>. The twelve people of the practice model cannot show this one, so the page reads it from your policy.' },
+      ],
+      explain: '<code>share = ~ c(0.3, 0.4, 0.5, 0.6, 0.7)[as.integer(qimd)]</code> gives each person the share of their quintile (the ORIGINAL deprivation, as every output). <code>max_years = 1</code> makes taking part last the year it starts; without <code>never_before</code> people can start again when reached in a later year.',
+      tests: {
+        pass: [
+          'policy("wm", from = 2026, eligible = eligible(~ bmi >= 28), reached = everyone(), participated = participated(share = ~ 0.2 + 0.1 * as.integer(qimd), max_years = 1), effect = change_exposure("bmi", relative = -0.04))',
+        ],
+        fail: [
+          { code: 'policy("wm", from = 2026, eligible = eligible(~ bmi >= 28), reached = everyone(), participated = participated(share = ~ c(0.7, 0.6, 0.5, 0.4, 0.3)[as.integer(qimd)], max_years = 1), effect = change_exposure("bmi", relative = -0.04))', expect: ['diff'] },
+          { code: 'policy("wm", from = 2026, eligible = eligible(~ bmi >= 28), reached = everyone(), participated = participated(share = ~ c(0.3, 0.4, 0.5, 0.6, 0.71)[as.integer(qimd)], max_years = 1), effect = change_exposure("bmi", relative = -0.04))', expect: ['requirement'] },
+          { code: 'policy("wm", from = 2026, eligible = eligible(~ bmi > 28), reached = everyone(), participated = participated(share = ~ c(0.3, 0.4, 0.5, 0.6, 0.7)[as.integer(qimd)], max_years = 1), effect = change_exposure("bmi", relative = -0.04))', expect: ['requirement'] },
+          { code: 'policy("wm", from = 2026, eligible = eligible(~ bmi >= 28), reached = everyone(), participated = participated(share = c(0.3, 0.4, 0.5, 0.6, 0.7), max_years = 1), effect = change_exposure("bmi", relative = -0.04))', expect: ['run:`share` must be a number between 0 and 1'] },
+          { code: 'policy("wm", from = 2026, eligible = eligible(~ bmi >= 28), reached = everyone(), participated = participated(share = ~ c(0.3, 0.4, 0.5, 0.6, 0.7)[as.integer(qimd)]), effect = change_exposure("bmi", relative = -0.04))', expect: ['diff'] },
+        ],
+      },
+    },
+    {
+      id: 'd5-code-fade', deck: 5, topic: 'The effect', level: 2,
+      source: '05_policies.qmd: "change_exposure(): afresh each year, and fade() after stopping"; policies.md 3.4; ?change_exposure; ?fade',
+      title: 'Weight that comes back',
+      type: 'code', mode: 'policy',
+      prompt: 'A drug <code>"drug2"</code> from 2026 for people with a BMI of 32 or more: everyone eligible is reached; 80% start, a third of those on it stop each year; BMI 12% lower while on it. After stopping, half of the change is still there in the first year and a quarter in the second, none afterwards. ' + POLICY_NOTE,
+      starter: 'policy("drug2", from = 2026,\n  eligible = eligible(~ bmi >= 32),\n  reached = everyone(),\n  participated = participated(share = 0.8, stop_per_year = 1/3),\n  effect = change_exposure("bmi", relative = -0.12))\n',
+      solution: 'policy("drug2", from = 2026,\n  eligible = eligible(~ bmi >= 32),\n  reached = everyone(),\n  participated = participated(share = 0.8, stop_per_year = 1/3),\n  effect = change_exposure("bmi", relative = -0.12, after_stopping = fade(0.5, 0.25)))',
+      hints: [
+        '<code>after_stopping = fade(...)</code> gives the share of the change kept in the 1st, 2nd, ... year after stopping.',
+      ],
+      requires: [
+        req('A third stop each year', 'A third of those on it stop each year: <code>stop_per_year = 1/3</code>.', (A, RP, P) => near(val(P, (q) => q.participated.stop_per_year), 1 / 3, 0.005)),
+        req('A BMI of 32 or more', 'A BMI of exactly 32 is eligible: <code>bmi &gt;= 32</code>.', (A, RP, P) => same(val(P, (q) => q.eligible.rule, [{ bmi: 31.9 }, { bmi: 32 }]), [false, true])),
+        { test: (A, RP, P) => same(val(P, (q) => q.participated.share), [0.8]), title: '80% start', msg: '80% of those reached start: <code>participated(share = 0.8, ...)</code>. The twelve people of the practice model cannot show this one, so the page reads it from your policy.' },
+      ],
+      explain: '<code>fade(0.5, 0.25)</code>: in the first year after stopping BMI is 0.5 x 12% = 6% lower, in the second 3%, then back to the baseline\'s. Who stops this year is in their first year after stopping already, and is not reached again until next year.',
+      tests: {
+        pass: [
+          'policy("drug2", from = 2026, eligible = eligible(~ bmi >= 32), reached = everyone(), participated = participated(share = 0.8, stop_per_year = 1/3), effect = change_exposure("bmi", relative = -0.12, after_stopping = fade(c(0.5, 0.25))))',
+        ],
+        fail: [
+          { code: 'policy("drug2", from = 2026, eligible = eligible(~ bmi >= 32), reached = everyone(), participated = participated(share = 0.8, stop_per_year = 1/3), effect = change_exposure("bmi", relative = -0.12))', expect: ['diff'] },
+          { code: 'policy("drug2", from = 2026, eligible = eligible(~ bmi >= 32), reached = everyone(), participated = participated(share = 0.85, stop_per_year = 1/3), effect = change_exposure("bmi", relative = -0.12, after_stopping = fade(0.5, 0.25)))', expect: ['requirement'] },
+          { code: 'policy("drug2", from = 2026, eligible = eligible(~ bmi >= 32), reached = everyone(), participated = participated(share = 0.8, stop_per_year = 0.3), effect = change_exposure("bmi", relative = -0.12, after_stopping = fade(0.5, 0.25)))', expect: ['requirement'] },
+          { code: 'policy("drug2", from = 2026, eligible = eligible(~ bmi > 32), reached = everyone(), participated = participated(share = 0.8, stop_per_year = 1/3), effect = change_exposure("bmi", relative = -0.12, after_stopping = fade(0.5, 0.25)))', expect: ['requirement'] },
+          { code: 'policy("drug2", from = 2026, eligible = eligible(~ bmi >= 32), reached = everyone(), participated = participated(share = 0.8, stop_per_year = 1/3), effect = change_exposure("bmi", relative = -0.12, after_stopping = 0.5))', expect: ['run:`after_stopping` must be fade(...)'] },
+          { code: 'policy("drug2", from = 2026, eligible = eligible(~ bmi >= 32), reached = everyone(), participated = participated(share = 0.8, stop_per_year = 1/3), effect = change_exposure("bmi", relative = -0.12, after_stopping = fade(0.25, 0.5)))', expect: ['diff'] },
+        ],
+      },
+    },
+    {
+      id: 'd5-code-alcohol-duty', deck: 5, topic: 'Population-wide policies', level: 1,
+      source: '05_policies.qmd: "A tax or a reformulation: everybody it applies to"; policies.md 5; ?everyone',
+      title: 'A duty on alcohol',
+      type: 'code', mode: 'policy',
+      prompt: 'An alcohol duty <code>"duty"</code> from 2027: everyone, the simulants not yet in the modelled ages included, drinks 10% less (whole grams). ' + POLICY_NOTE,
+      starter: 'policy("duty", from = 2027,\n  eligible = ,\n  reached = ,\n  participated = ,\n  effect = )\n',
+      solution: 'policy("duty", from = 2027,\n  eligible = everyone(include_pre_entry = TRUE),\n  reached = everyone(),\n  participated = everyone(),\n  effect = change_exposure("alcohol", relative = -0.1))',
+      hints: [
+        'A tax reaches everybody it applies to: its <code>reached</code> and <code>participated</code> are <code>everyone()</code>.',
+        'The people not yet in the modelled ages: <code>everyone(include_pre_entry = TRUE)</code> as the eligible step. Whole grams: the model rounds an integer exposure for you.',
+      ],
+      explain: 'A population-wide policy has <code>everyone()</code> stages after eligible; it keeps no history and acts on every eligible row of each year. <code>include_pre_entry = TRUE</code> includes the simulants not yet in the modelled ages, whose exposures the lagged relative risks read once they enter.',
+      tests: {
+        pass: [
+          'policy("duty", from = 2027, eligible = everyone(TRUE), reached = everyone(), participated = everyone(), effect = change_exposure("alcohol", relative = -0.10))',
+        ],
+        fail: [
+          { code: 'policy("duty", from = 2027, eligible = everyone(include_pre_entry = TRUE), reached = everyone(), participated = everyone(), effect = change_exposure("alcohol", relative = 0.9))', expect: ['diff'] },
+          { code: 'policy("duty", from = 2027, eligible = everyone(include_pre_entry = TRUE, never_before = TRUE), reached = everyone(), participated = everyone(), effect = change_exposure("alcohol", relative = -0.1))', expect: ['run:'] },
+          { code: 'policy("duty", from = 2027, eligible = eligible(~ age >= 18, never_before = TRUE), reached = everyone(), participated = everyone(), effect = change_exposure("alcohol", relative = -0.1))', expect: ['run:keeps no history'] },
+        ],
+      },
+    },
+    {
+      id: 'd5-code-effect-by-age', deck: 5, topic: 'Differences between people', level: 2,
+      source: '05_policies.qmd: "Every number after eligible() can be a formula"; policies.md 4; ?change_exposure',
+      title: 'A smaller effect at older ages',
+      type: 'code', mode: 'policy',
+      prompt: 'A blood-pressure programme <code>"bp"</code> from 2026 for people with a systolic blood pressure of 130 or more: everyone eligible is reached, 70% start and stay on it; their SBP is 10 mmHg lower, but only 6 mmHg lower at ages 70 and over (and never below 100). ' + POLICY_NOTE,
+      starter: 'policy("bp", from = 2026,\n  eligible = eligible(~ sbp >= 130),\n  reached = everyone(),\n  participated = participated(share = 0.7),\n  effect = change_exposure("sbp", absolute = ))\n',
+      solution: 'policy("bp", from = 2026,\n  eligible = eligible(~ sbp >= 130),\n  reached = everyone(),\n  participated = participated(share = 0.7),\n  effect = change_exposure("sbp", absolute = ~ ifelse(age >= 70, -6, -10), floor = 100))',
+      hints: [
+        'The size of an effect can be a formula too: <code>absolute = ~ ifelse(age >= 70, ..., ...)</code>.',
+      ],
+      requires: [
+        req('70% start', '70% of those reached start: <code>participated(share = 0.7)</code>.', (A, RP, P) => same(val(P, (q) => q.participated.share), [0.7])),
+        req('An SBP of 130 or more', 'An SBP of exactly 130 is eligible: <code>sbp &gt;= 130</code>.', (A, RP, P) => same(val(P, (q) => q.eligible.rule, [{ sbp: 129.9 }, { sbp: 130 }]), [false, true])),
+        { test: (A, RP, P) => same(val(P, (q) => xeff(q, 'sbp').floor), [100]), title: 'SBP at least 100', msg: 'The change never takes SBP below 100: <code>change_exposure("sbp", ..., floor = 100)</code>. The twelve people of the practice model cannot show this one, so the page reads it from your policy.' },
+      ],
+      explain: '<code>absolute = ~ ifelse(age >= 70, -6, -10)</code> is evaluated for each participant each year, so someone who turns 70 while taking part gets the smaller effect from then on. A formula reads the exposures as they were before this policy changed them.',
+      tests: {
+        pass: [
+          'policy("bp", from = 2026, eligible = eligible(~ sbp >= 130), reached = everyone(), participated = participated(0.7), effect = change_exposure("sbp", absolute = ~ ifelse(age < 70, -10, -6), floor = 100))',
+        ],
+        fail: [
+          { code: 'policy("bp", from = 2026, eligible = eligible(~ sbp >= 130), reached = everyone(), participated = participated(share = 0.7), effect = change_exposure("sbp", absolute = ~ ifelse(age >= 70, -10, -6), floor = 100))', expect: ['diff'] },
+          { code: 'policy("bp", from = 2026, eligible = eligible(~ sbp >= 130), reached = everyone(), participated = participated(share = 0.7), effect = change_exposure("sbp", absolute = ~ ifelse(age >= 70, -6, -10)))', expect: ['requirement'] },
+          { code: 'policy("bp", from = 2026, eligible = eligible(~ sbp >= 130), reached = everyone(), participated = participated(share = 0.75), effect = change_exposure("sbp", absolute = ~ ifelse(age >= 70, -6, -10), floor = 100))', expect: ['requirement'] },
+          { code: 'policy("bp", from = 2026, eligible = eligible(~ sbp > 130), reached = everyone(), participated = participated(share = 0.7), effect = change_exposure("sbp", absolute = ~ ifelse(age >= 70, -6, -10), floor = 100))', expect: ['requirement'] },
+          { code: 'policy("bp", from = 2026, eligible = eligible(~ sbp >= 130), reached = everyone(), participated = participated(share = 0.7), effect = change_exposure("sbp", absolute = ifelse(age >= 70, -6, -10), floor = 100))', expect: ['run:'] },
+        ],
+      },
+    },
+    {
+      id: 'd5-code-cycle', deck: 5, topic: 'Reached', level: 3,
+      source: '05_policies.qmd: "A call/recall cycle: reached(cycle_years = 5, coverage = 0.8)"; policies.md 3.2; ?reached',
+      title: 'A check every three years',
+      type: 'code', mode: 'policy',
+      prompt: 'A health check <code>"check"</code> from 2026 for people aged 40-74: 90% of them are invited once every three years; 80% of those invited attend, once (a one-off); attending lowers SBP by 3 mmHg that year. ' + POLICY_NOTE,
+      starter: 'policy("check", from = 2026,\n  eligible = eligible(~ age >= 40 & age <= 74),\n  reached = reached(),\n  participated = participated(),\n  effect = change_exposure("sbp", absolute = -3))\n',
+      solution: 'policy("check", from = 2026,\n  eligible = eligible(~ age >= 40 & age <= 74),\n  reached = reached(cycle_years = 3, coverage = 0.9),\n  participated = participated(share = 0.8, max_years = 1),\n  effect = change_exposure("sbp", absolute = -3))',
+      hints: [
+        'A call/recall cycle is <code>reached(cycle_years = , coverage = )</code>: the model works out the yearly probability for those DUE, so that the coverage is met over the cycle.',
+      ],
+      requires: [
+        { test: (A, RP, P) => same(val(P, (q) => q.eligible.rule, [{ age: 39 }, { age: 40 }, { age: 74 }, { age: 75 }]), [false, true, true, false]), title: 'Ages 40 to 74', msg: 'Eligible are people aged 40 to 74, both included: <code>eligible(~ age >= 40 & age <= 74)</code>. The twelve people of the practice model cannot show this one, so the page reads it from your policy.' },
+      ],
+      explain: '<code>reached(cycle_years = 3, coverage = 0.9)</code> reaches 30% of all the eligible each year, choosing among those not reached in the last two years; the recall interval follows the cycle. <code>reached(share = 0.3)</code> is not the same: it can reach the same person in consecutive years and never reach others.',
+      tests: {
+        pass: [
+          'policy("check", from = 2026, eligible = eligible(~ age >= 40 & age <= 74, not_reached_within = 3), reached = reached(cycle_years = 3, coverage = 0.9), participated = participated(share = 0.8, max_years = 1), effect = change_exposure("sbp", absolute = -3))',
+        ],
+        fail: [
+          { code: 'policy("check", from = 2026, eligible = eligible(~ age >= 40 & age <= 75), reached = reached(cycle_years = 3, coverage = 0.9), participated = participated(share = 0.8, max_years = 1), effect = change_exposure("sbp", absolute = -3))', expect: ['requirement'] },
+          { code: 'policy("check", from = 2026, eligible = eligible(~ age >= 40 & age <= 74), reached = reached(share = 0.3), participated = participated(share = 0.8, max_years = 1), effect = change_exposure("sbp", absolute = -3))', expect: ['diff'] },
+          { code: 'policy("check", from = 2026, eligible = eligible(~ age >= 40 & age <= 74), reached = reached(share = 0.3, coverage = 0.9), participated = participated(share = 0.8, max_years = 1), effect = change_exposure("sbp", absolute = -3))', expect: ['run:`coverage` goes with `cycle_years`'] },
+          { code: 'policy("check", from = 2026, eligible = eligible(~ age >= 40 & age <= 74, not_reached_within = 2), reached = reached(cycle_years = 3, coverage = 0.9), participated = participated(share = 0.8, max_years = 1), effect = change_exposure("sbp", absolute = -3))', expect: ['run:differ'] },
+        ],
+      },
+    },
+  );
+})();
+</script>
+<script>
 /* src/paint.js */
 // docs/user_docs/slides/exercises/src/paint.js -- syntax colouring for R and YAML, shared by the exercises page (app.js) and the
 // answer key (key.js): ExPaint.paint(src, 'r' | 'yaml', marks) gives the HTML of `src`, every token in its class (t-kw, t-str,
@@ -3621,7 +4438,7 @@ globalThis.EXERCISES.push(
   'use strict';
   const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const R_KW = new Set(['if', 'else', 'for', 'while', 'repeat', 'function', 'return', 'next', 'break', 'TRUE', 'FALSE', 'NULL', 'NA', 'NA_integer_', 'NA_real_', 'NA_character_', 'Inf', 'NaN', 'in', 'invisible']);
-  const R_FN = new Set(['scenario_runif', 'xps_set', 'sugar_set', 'smok_quit', 'smok_cig_set', 'set_deprivation', 'prev_state', 'hook_alive', 'carry_prev', 'scale_prb', 'scale_rr'].concat(['which', 'length', 'pmax', 'pmin', 'round', 'c', 'setdiff', 'intersect', 'union', 'ifelse', 'fifelse', 'sum', 'any', 'all', 'is.na', 'set', 'update_scenario', 'clear_scenario', 'run', 'export_summaries']));
+  const R_FN = new Set(['scenario_runif', 'xps_set', 'sugar_set', 'smok_quit', 'smok_cig_set', 'smok_relapse', 'smok_prevent_relapse', 'smok_initiate', 'smok_prevent_initiation', 'set_deprivation', 'prev_state', 'hook_alive', 'carry_prev', 'scale_prb', 'scale_rr'].concat(['which', 'length', 'pmax', 'pmin', 'round', 'c', 'setdiff', 'intersect', 'union', 'ifelse', 'fifelse', 'sum', 'any', 'all', 'is.na', 'set', 'update_scenario', 'clear_scenario', 'run', 'export_summaries']));
   function tokensR(src) {
     const out = [];
     const re = /(#[^\n]*)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(`[^`]*`?)|(\b\d+\.?\d*(?:[eE][-+]?\d+)?L?\b|\.\d+(?:[eE][-+]?\d+)?)|([A-Za-z.][A-Za-z0-9._]*)(?=\s*\()|([A-Za-z.][A-Za-z0-9._]*)/g;
@@ -3742,7 +4559,7 @@ globalThis.EXERCISES.push(
   }
 
   const root = document.getElementById('key');
-  const decks = [1, 2, 3, 4].map((d) => {
+  const decks = [1, 2, 3, 4, 5].map((d) => {
     const items = EX.filter((e) => e.deck === d);
     const topics = [];
     for (const e of items) { let t = topics.find((x) => x.name === e.topic); if (!t) { t = { name: e.topic, items: [] }; topics.push(t); } t.items.push(e); }
