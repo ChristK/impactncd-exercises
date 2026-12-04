@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<!-- built by docs/user_docs/slides/designer/build_designer.R on 2026-12-04 13:26 from the sources at 6a436f2 for IMPACTncdEngland2026 2.1.0; edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/designer/build_designer.R on 2026-12-04 13:37 from the sources at 278c8a6 for IMPACTncdEngland2026 2.1.0; edit the sources, not this file -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Policy designer (tabbed)</title>
@@ -318,7 +318,7 @@ try { const t = localStorage.getItem('policy-designer-theme'); if (['contrast', 
     <select id="ex"><option value="glp1">GLP-1 drug</option><option value="hc">NHS Health Check and referrals</option><option value="alc">Alcohol duty and tobacco ban</option><option value="wm">Weight management (two groups at once)</option><option value="path">A pathway: a programme, then a drug</option><option value="alt">Alternatives: statins or lifestyle</option><option value="empty">An empty policy</option></select>
     <button id="undo" data-tip="undo" aria-label="undo" disabled>↶ Undo</button><button id="redo" data-tip="redo" aria-label="redo" disabled>↷ Redo</button>
     <button id="reset">Reset</button>
-    <button id="filemenu" data-tip="file">Save / open</button><input type="file" id="fileinp" accept=".yaml,.yml,.json,.R,.r,.txt" hidden>
+    <button id="filemenu" data-tip="file">Save / open</button><input type="file" id="fileinp" accept=".yaml,.yml,.R,.r,.txt" hidden>
     <button id="tipsw" data-tip="tipsw" aria-pressed="true">Hover tips: on</button>
     <label class="themesel" data-tip="theme">Theme <select id="theme" aria-label="colour theme"><option value="clear">Clear</option><option value="contrast">High contrast</option><option value="ice">Ice (the original)</option><option value="night">Night (dark)</option></select></label>
   </div>
@@ -384,8 +384,7 @@ try { const t = localStorage.getItem('policy-designer-theme'); if (['contrast', 
       </div>
       <details class="card"><summary>The same policies as an R script</summary>
         <div class="row"><button data-file="r">Download the R script</button><button data-copy="code">Copy</button></div><pre id="code" style="margin-top:8px"></pre></details>
-      <div class="card"><h2>Design notes <span class="i" tabindex="0" data-tip="dnotes">?</span></h2><textarea id="dnotes" data-note="design" rows="4" placeholder="what this design is for, its sources, open questions" aria-label="notes on the whole design" style="margin-top:8px"></textarea>
-        <div class="row"><button data-file="json">Export the design (.json)</button></div></div>
+      <div class="card"><h2>Design notes <span class="i" tabindex="0" data-tip="dnotes">?</span></h2><textarea id="dnotes" data-note="design" rows="4" placeholder="what this design is for, its sources, open questions" aria-label="notes on the whole design" style="margin-top:8px"></textarea></div>
     </div>
     <div class="fcol">
       <div class="card persona"><h2>Try one person <span class="i" tabindex="0" data-tip="persona">?</span></h2>
@@ -5248,7 +5247,7 @@ globalThis.MOCK_DESIGN = {
 </script>
 <script>
 /* the build */
-globalThis.DESIGNER_BUILD = {"commit":"6a436f2","dirty":false,"version":"2.1.0","built":"2026-12-04 13:26"};
+globalThis.DESIGNER_BUILD = {"commit":"278c8a6","dirty":false,"version":"2.1.0","built":"2026-12-04 13:37"};
 </script>
 <script>
 /* designer/src/catalogue_data.js */
@@ -5924,9 +5923,9 @@ const TIPS = {
   e_refer: ['Refer to another policy', 'Passes participants to another policy (a service it finds a need for), which reads them with "Referred by" in its Eligible rule.', 'refer_to("statins", if_ = ~ tchol >= 5)'],
   newpol: ['New policy', 'Click, or drag onto the policy tabs, to start a new policy.', 'policy("name", from = , eligible = , reached = , participated = , effect = )'],
   pnotes: ['Notes on this policy', 'Your assumptions, the sources of the numbers, what still needs checking. Shown in the words, written as comments above the policy in the R code, and kept in an exported design.', '# comments in the R code'],
-  dnotes: ['Design notes', 'Notes on the whole design: its purpose, sources, open questions. Written as comments at the top of the R code and kept in an exported design.', ''],
+  dnotes: ['Design notes', 'Notes on the whole design: its purpose, sources, open questions. Written as comments at the top of the R code, and kept in the scenarios file and in the R script\'s design line.', ''],
   combine: ['How the changes combine', 'Two or more of this strategy\'s policies change this exposure. Compound (the default): each changes the value the earlier ones left. The largest only, or the first-listed only. Or the largest in full and each further change at k times its size. Under any rule but compound, every policy reads the value as it was before the year\'s policies, and the order no longer matters.', 'update_scenario(a, b, combine = list(bmi = "largest"))'],
-  file: ['Save and open', 'Download the SCENARIOS FILE (.yaml): the model reads it when a copy of the design names it in its scenarios: line, and run() then runs each of its strategies as a scenario (docs/user_docs/policies.md, section 12) -- in R or in Docker, no R code needed. Or download the R script (the same policies as policy() code, the design in its last line), or export the design (.json). Open any of them here again, or drop one onto the page.', 'scenarios: ./my_policies.yaml'],
+  file: ['Save and open', 'Download the SCENARIOS FILE (.yaml): the model reads it when a copy of the design names it in its scenarios: line, and run() then runs each of its strategies as a scenario (docs/user_docs/policies.md, section 12) -- in R or in Docker, no R code needed. Or download the R script (the same policies as policy() code, and in its last line the whole design, policies in no strategy included). Open either here again, or drop one onto the page.', 'scenarios: ./my_policies.yaml'],
   fx: ['Write as a formula', 'The value as a formula in R, starting from what the blocks make: for what the blocks cannot say (a dose-response, a cap). It may use only the functions the model allows in a scenarios file -- arithmetic, comparisons, ifelse(), pmin(), pmax(), c(...)[...], %in%, the policy functions -- and read only the population\'s columns, exposures by their plain name, year and birth_year: a shared file cannot run any other R code. "blocks" goes back.', '~ pmin(0.8, 0.02 * (bmi - 30))'],
   pname: ['Policy name', 'Lower-case letters, digits and _, starting with a letter. It names the policy\'s own output columns (<name>_on_prvl, <name>_costs ...).', ''],
   from: ['From, to', 'The calendar years the policy acts. From must be within the simulated years; no To: to the end of the simulation.', 'policy("x", from = 2026, to = 2035)'],
@@ -7150,9 +7149,10 @@ const normalised = (p) => { const d = pol({}), q = Object.assign({}, d, p);
   q.notes = typeof q.notes === 'string' ? q.notes : ''; q.effects = (q.effects || []).map((e) => { if (e.cond) fixCond(e.cond); for (const k of ['val', 'f', 'share']) if (e[k]) fixSpec(e[k]); if (e.t === 'oneof') e.targets.forEach((x) => fixSpec(x.share)); return e; });
   q.eligible.conds.forEach(fixCond); for (const k of ['share', 'cost']) fixSpec(q.reached[k]); for (const k of ['share', 'stop', 'cost_start', 'cost_year']) fixSpec(q.participated[k]);
   return q; };
+// the design an R script downloaded here carries in its last line (MARK); no .json file (Chris, 2026-12-04: none was ever exported, and
+// the export is gone, so the import went too)
 const readDesign = (text) => { const i = text.lastIndexOf(MARK);
-  if (i >= 0) return JSON.parse(text.slice(i + MARK.length).split(/\r?\n/)[0]);
-  try { return JSON.parse(text); } catch (e) { return null; } };
+  return i >= 0 ? JSON.parse(text.slice(i + MARK.length).split(/\r?\n/)[0]) : null; };
 let pending = null;
 const isScenariosFile = (text) => /^\s*format:\s*["']?impactncd-scenarios/m.test(text);
 const importText = (text, anchor) => {
@@ -7168,7 +7168,7 @@ const importText = (text, anchor) => {
     <button data-import="add">Add it to the current design<small>a name already used gets a suffix, and the references follow it</small></button><button data-popclose="1">Cancel</button>`);
   }
   let o = null; try { o = readDesign(text); } catch (e) { o = null; }
-  if (!o) return popAt(anchor, '<p>This file holds no design. Only a design exported here, or an R script downloaded here, can be read back: a hand-written script cannot.</p><button data-popclose="1">Close</button>');
+  if (!o) return popAt(anchor, '<p>This file holds no design. A scenarios file (.yaml) or an R script downloaded here can be read back: a hand-written script cannot.</p><button data-popclose="1">Close</button>');
   const P = problemsOf(o);
   if (P.length) return popAt(anchor, `<p>Not imported: ${P.length} problem${P.length > 1 ? 's' : ''} (nothing was changed).</p><ul class="note" style="margin:0 0 6px;padding-left:18px">${P.slice(0, 12).map((m) => `<li>${esc(m)}</li>`).join('')}${P.length > 12 ? `<li>and ${P.length - 12} more</li>` : ''}</ul><button data-popclose="1">Close</button>`);
   pending = { notes: o.notes || '', policies: o.policies.map(normalised), scenarios: o.scenarios.map((x) => ({ name: x.name, pols: x.pols.slice(), combine: x.combine && typeof x.combine === 'object' ? x.combine : {} })), catalogue: o.catalogue };
@@ -7187,11 +7187,11 @@ const applyImport = (how) => { const d = pending; pending = null; if (!d) return
 const readFile = (f, anchor) => { const r = new FileReader(); r.onload = () => importText(String(r.result), anchor); r.readAsText(f); };
 document.addEventListener('click', (ev) => { const t = ev.target.closest('#filemenu,[data-file],[data-import]'); if (!t) return;
   if (t.id === 'filemenu') { askDL(); const canSave = !inViewer() || !!DL; return popAt(t, `${canSave ? `<button data-file="yaml">Download the scenarios file<small>a .yaml file the model reads: name it in a copy of the design (its scenarios: line) and run() runs it, in R or Docker${inViewer() ? '. Saved as .yaml.txt here: rename it to .yaml' : ''}</small></button>
-    <button data-file="json">Export the design<small>a .json file: open it here later to rework the design</small></button>
     <button data-file="r">Download the R script<small>the code, with the design in its last line, so it can be opened here too${inViewer() ? '. Saved as .R.txt (this viewer saves no .R files): rename it to .R to run it; the page reads either' : ''}</small></button>` : '<p class="note" data-nosave="1">Saving files is not available in this view: open the page in a browser to export or download.</p>'}
-    <button data-file="open">Open a file…<small>a scenarios file (.yaml), a design exported here or a script downloaded here; or drop the file onto the page</small></button><button data-popclose="1">Cancel</button>`); }
+    <button data-file="open">Open a file…<small>a scenarios file (.yaml) or an R script downloaded here; or drop the file onto the page</small></button><button data-popclose="1">Cancel</button>`); }
   if (t.dataset.file === 'yaml') { popClose(); return download(yName(), yamlText(), 'Scenarios file downloaded'); }
-  if (t.dataset.file === 'json') { popClose(); return download(`${fileStem()}.policy_design.json`, JSON.stringify(designOf(), null, 1), 'Design exported'); }
+  // (no .json export or import since 2026-12-04, Chris: the scenarios file holds what the model reads, and the R script's last line the
+  // whole design, unfinished work included)
   if (t.dataset.file === 'r') { popClose(); return download(rName(), scriptWithDesign(), 'R script downloaded'); }
   if (t.dataset.file === 'open') { popClose(); $('fileinp').value = ''; return $('fileinp').click(); }
   if (t.dataset.import) { popClose(); return applyImport(t.dataset.import); } });
