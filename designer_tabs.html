@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<!-- built by docs/user_docs/slides/designer/build_designer.R on 2026-12-04 11:46 from the sources at 87f214e for IMPACTncdEngland2026 2.1.0; edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/designer/build_designer.R on 2026-12-04 12:37 from the sources at efe2cc8 for IMPACTncdEngland2026 2.1.0; edit the sources, not this file -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Policy designer (tabbed)</title>
@@ -186,6 +186,7 @@ input.dname{min-height:28px;font:13px "JetBrains Mono",monospace;width:auto}
 .pop button small{display:block;color:var(--soft);font-size:12.5px;line-height:1.3;padding-bottom:4px}
 #tip{position:fixed;z-index:60;max-width:min(360px,92vw);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 24px rgb(0 0 0/.25);display:none;pointer-events:none}
 #tip.on{display:block}
+#tipsw[aria-pressed=false]{color:var(--soft);border-style:dashed}   /* the Hover tips switch, off */
 #tip b{display:block;font-family:"Space Grotesk",sans-serif;font-size:15px;margin-bottom:3px}
 #tip code{display:block;margin-top:6px;font:12.5px/1.4 "JetBrains Mono",monospace;opacity:.85;white-space:pre-wrap}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:70}
@@ -202,18 +203,22 @@ input.dname{min-height:28px;font:13px "JetBrains Mono",monospace;width:auto}
 .persona-out td, .persona-out th { padding: 2px 8px; text-align: left; font-size: 12.5px; }
 </style>
 <style>
-/* the tabbed layout (a trial, 2026-12-04): the same parts as page.html, over seven tabs -- the idea, the four stages of the open
-   policy (drawn as one route on the tab bar), the scenarios, and the file with the persona tester */
-.vtabs{position:relative;display:flex;gap:6px;align-items:flex-end;padding:6px max(3vw,16px) 0;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px;scrollbar-width:thin}
-.vtab{display:grid;align-content:start;gap:1px;text-align:left;min-height:58px;padding:8px 12px 9px;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0;background:transparent;flex:0 0 auto;width:max-content;max-width:180px;margin-bottom:-1px}
+/* the tabbed layout (a trial, 2026-12-04): the same parts as page.html, over eight tabs -- the idea, the four stages of the open
+   policy (drawn as one route on the tab bar), the scenarios, the open policy's summary, and the file with the persona tester */
+/* the tab bar is no scroll box (Chris, 2026-12-04: "an unnecessary scrollbar to the right"): its line is DRAWN under the tabs -- the open
+   tab, painted over it, opens into the page -- where a border needed the open tab 1 px lower, which made the bar 1 px taller than its
+   box and gave it a vertical scrollbar; one row from 1280 px wide, wrapped below that */
+.vtabs{position:relative;display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;padding:6px max(3vw,16px) 0;margin-bottom:16px;background:linear-gradient(var(--line),var(--line)) left bottom/100% 1px no-repeat}
+.vtab{display:grid;align-content:start;gap:1px;text-align:left;min-height:58px;padding:8px 9px 9px;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0;background:transparent;flex:0 0 auto;width:max-content;max-width:170px}
 .vtab:hover{border-color:var(--line);background:color-mix(in srgb,var(--panel) 55%,transparent)}
 .vtab b{font:700 15.5px "Space Grotesk",Inter,sans-serif;display:flex;gap:7px;align-items:center;white-space:nowrap}
-.vtab small{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:154px;display:block}
+.vtab small{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:148px;display:block}
+.vtab.stage small{max-width:112px}
 .vtab[aria-selected=true]{background:var(--panel);border-color:var(--line);box-shadow:inset 0 3px 0 var(--hot)}
 .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--route);color:var(--bg);font:700 12.5px Inter,sans-serif}
 .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--hot);color:#06222e;font:700 12px Inter,sans-serif}
 .cnt[hidden]{display:none}
-.vgroup{display:grid;gap:0;flex:0 0 auto;border-top:3px solid var(--route);border-radius:3px 3px 0 0;margin:0 4px}
+.vgroup{display:grid;gap:0;flex:0 0 auto;border-top:3px solid var(--route);border-radius:3px 3px 0 0;margin:0 2px}
 .vcap{font-size:12.5px;color:var(--soft);padding:2px 6px 0;white-space:nowrap}
 .vrow{display:flex;align-items:flex-end;gap:2px}
 .varr{align-self:center;color:var(--soft);font-weight:700;padding:0 1px}
@@ -227,19 +232,30 @@ input.dname{min-height:28px;font:13px "JetBrains Mono",monospace;width:auto}
 .stepnav{justify-content:space-between;margin:14px 0 0}
 button.next{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 button.next:hover{border-color:var(--hot)}
-.pstrip{margin:0 max(3vw,16px) 14px;display:grid;gap:4px}
+.pstrip{margin:0 max(3vw,16px) 14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:end}
+.pstrip[hidden]{display:none}
 .pstrip .tabs{margin:0;min-height:40px}
-.pstrip .pbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.pstrip .pbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;flex:0 1 auto;padding-bottom:2px}
+#phead{flex:1 1 640px;min-width:0}
 .pmeta{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 14px;align-items:end}
 .pmeta .head{margin:0}
 .pmeta .notes{margin:0}
 .pmeta textarea{min-height:40px}
-.side pre{max-height:260px}
-#stage-code{white-space:pre-wrap;overflow-wrap:anywhere}
-.pal .peop{max-height:min(48vh,480px)}   /* the tabbed page has room: People is most of a stage's shelves */
-.side h3{margin-top:10px}
-.words dt[data-st],.words dd[data-st]{border-left:4px solid transparent;padding-left:8px;margin-left:-12px}
-body[data-tab=elig] .words [data-st=elig],body[data-tab=reach] .words [data-st=reach],body[data-tab=part] .words [data-st=part],body[data-tab=eff] .words [data-st=eff]{border-left-color:var(--hot)}   /* the open stage, in the policy's words */
+/* the stage tabs: two columns -- the blocks and the stage -- the policy's words, file and R being on the Summary tab (Chris, 2026-12-04: room
+   for "the left column with all the options to drag and drop, avoiding scrolling as much as possible"): the blocks are pills that wrap
+   across half the width, and the People shelf has no scroll of its own */
+#v-stage .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#v-stage .pal h3{margin-top:2px}
+#v-stage .shelf{display:flex;flex-wrap:wrap;gap:5px}
+#v-stage .tile{border-radius:19px;min-height:30px;padding:2px 11px 2px 4px}
+#v-stage .pal .peop{max-height:none;overflow:visible;padding-right:0}
+#v-stage .pal #find{max-width:280px}
+/* the Summary tab */
+.sumgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:0 max(3vw,16px) 28px;align-items:start}
+.sumgrid>.stepnav,.sumgrid>.note{grid-column:1/-1}
+.sumgrid pre{max-height:none}
+#pol-code{white-space:pre-wrap;overflow-wrap:anywhere}
+.sumgrid h3{margin-top:12px}
 /* the first tab */
 .idea{padding:0 max(3vw,16px) 28px;display:grid;gap:16px}
 .lede{max-width:78ch}
@@ -271,7 +287,10 @@ body[data-tab=elig] .words [data-st=elig],body[data-tab=reach] .words [data-st=r
 .filegrid pre{max-height:560px}
 .filegrid summary{cursor:pointer;font:700 22px "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 .board .intro{max-width:110ch}
-@media(max-width:1100px){.pal .peop{max-height:220px}.cascade{grid-template-columns:repeat(2,minmax(0,1fr))}.station:nth-child(2)::after{display:none}.ideagrid{grid-template-columns:minmax(0,1fr)}.filegrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){#v-stage .pal{grid-column:auto;position:sticky;max-height:calc(100vh - 20px)}.sumgrid{grid-template-columns:minmax(0,1fr)}.cascade{grid-template-columns:repeat(2,minmax(0,1fr))}.station:nth-child(2)::after{display:none}.ideagrid{grid-template-columns:minmax(0,1fr)}.filegrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#v-stage .app{grid-template-columns:minmax(0,1fr)}#v-stage .pal{position:static;max-height:none}
+  .vgroup{flex:1 1 100%;margin:0}.vrow{flex-wrap:wrap}}   /* a phone: the four steps wrap inside their route too (the bar never scrolls) */
+@media(max-width:520px){.vtab small,.vcap{display:none}.vtab{min-height:0;padding:6px 9px 7px}}   /* a phone: the tab names only (the bar wraps)*/
 @media(max-width:720px){.cascade{grid-template-columns:minmax(0,1fr)}.station::after{display:none}.pmeta{grid-template-columns:minmax(0,1fr)}.vtab small{max-width:150px}}
 </style>
 </head>
@@ -287,6 +306,7 @@ body[data-tab=elig] .words [data-st=elig],body[data-tab=reach] .words [data-st=r
     <button id="undo" data-tip="undo" aria-label="undo" disabled>↶ Undo</button><button id="redo" data-tip="redo" aria-label="redo" disabled>↷ Redo</button>
     <button id="reset">Reset</button>
     <button id="filemenu" data-tip="file">Save / open</button><input type="file" id="fileinp" accept=".yaml,.yml,.json,.R,.r,.txt" hidden>
+    <button id="tipsw" data-tip="tipsw" aria-pressed="true">Hover tips: on</button>
   </div>
 </header>
 <nav class="vtabs" id="tabbar" role="tablist" aria-label="The design, step by step"></nav>
@@ -304,27 +324,23 @@ body[data-tab=elig] .words [data-st=elig],body[data-tab=reach] .words [data-st=r
       <div class="card"><h3>What you take away <button data-view="file">File and tester tab</button></h3><p>A <b>scenarios file</b> (.yaml): the model reads it when a copy of the design names it on its <code>scenarios:</code> line, and <code>run()</code> then runs the baseline and every scenario of the file, in R or in Docker, with no R code to write. The same policies as an <b>R script</b>, if you prefer code. And before any run, <b>try one person</b>: the page evaluates each step of a policy for a person you describe (shares are chances, not outcomes).</p></div>
     </div>
     <div class="card howto"><h3>How to use this page</h3><ul>
-      <li>Go through the tabs from left to right, and back to any of them at any time. Steps 1 to 4 edit one policy at a time: choose it, or start a new one, at the top of those tabs.</li>
+      <li>Go through the tabs from left to right, and back to any of them at any time. Steps 1 to 4 edit one policy at a time: choose it, or start a new one, at the top of those tabs. Summary shows that policy whole: in words, as the file writes it, and in R.</li>
       <li>Drag blocks from the shelves beside each step: <span class="kh k-people">People</span> (who), <span class="kh k-rules">Rules</span>, <span class="kh k-unc">Uncertainty</span> and <span class="kh k-eff">Effects</span>. Each step's shelves show only what that step can take. Or click a block (Enter on the keyboard) for a list of where it can go.</li>
       <li>Drag a number left or right to change it, or click it to type one. Drag a placed block back onto the shelves to remove it.</li>
-      <li>Hover over anything, or focus it, for an explanation.</li>
+      <li>Rest the pointer on anything for a second, or click a <span class="i" aria-hidden="true">?</span>, for an explanation. "Hover tips" at the top turns the explanations on hover off (a click on a ? still explains).</li>
       <li>Your design is kept in this browser. Undo and Redo cover every change; Save / open exports the design or opens a file.</li>
     </ul></div>
     <div><h3>Start from an example</h3><div class="excards" id="idea-ex"></div><p class="note">It replaces the open design (Undo goes back). Example numbers are ILLUSTRATIVE.</p></div>
     <nav class="row stepnav" data-stepnav="idea" aria-label="Next"></nav>
   </section>
+  <div class="pstrip" id="pstrip" hidden>
+    <div class="pbar"><span class="note">Policy</span><div class="tabs" id="ptabs" role="tablist" aria-label="Policies" data-zone="tabs" data-zlabel="Policies"></div><button id="newp">+ New policy</button><button id="delp">Delete this policy</button></div>
+    <div id="phead"></div>
+  </div>
   <section class="view" id="v-stage" role="tabpanel" aria-label="The open policy, one step" hidden>
-    <div class="pstrip">
-      <div class="pbar"><span class="note">Policy</span><div class="tabs" id="ptabs" role="tablist" aria-label="Policies" data-zone="tabs" data-zlabel="Policies"></div><button id="newp">+ New policy</button><button id="delp">Delete this policy</button></div>
-      <div id="phead"></div>
-    </div>
     <div class="app">
       <aside class="pal" id="pal" data-zone="bin" data-zlabel="Remove" aria-label="Blocks"></aside>
       <section><div class="card" id="editor"></div><nav class="row stepnav" data-stepnav="stage" aria-label="Steps"></nav></section>
-      <aside class="side">
-        <div class="card words"><h2>This policy in words <span class="i" tabindex="0" data-tip="words">?</span></h2><div id="words"></div></div>
-        <div class="card"><h2>This step in the file</h2><pre id="stage-yaml"></pre><h3>and in R</h3><pre id="stage-code"></pre></div>
-      </aside>
     </div>
   </section>
   <section class="view board" id="v-scen" role="tabpanel" aria-labelledby="t-scen" hidden>
@@ -336,6 +352,12 @@ body[data-tab=elig] .words [data-st=elig],body[data-tab=reach] .words [data-st=r
     <div class="cols" id="cols"></div>
     <div class="card" id="pathway" style="margin-top:14px"></div>
     <nav class="row stepnav" data-stepnav="scen" aria-label="Steps"></nav>
+  </section>
+  <section class="view sumgrid" id="v-sum" role="tabpanel" aria-labelledby="t-sum" hidden>
+    <p class="note" id="sum-none" hidden>No policy yet: start one on the step tabs (+ New policy), or from an example on the first tab.</p>
+    <div class="card words"><h2>This policy in words <span class="i" tabindex="0" data-tip="words">?</span></h2><div id="words"></div></div>
+    <div class="card" id="sum-body"><h2>This policy in the file</h2><p class="note" id="sum-unused"></p><pre id="pol-yaml"></pre><h3>and in R</h3><pre id="pol-code"></pre></div>
+    <nav class="row stepnav" data-stepnav="sum" aria-label="Steps"></nav>
   </section>
   <section class="view filegrid" id="v-file" role="tabpanel" aria-labelledby="t-file" hidden>
     <div class="fcol">
@@ -5211,7 +5233,7 @@ globalThis.MOCK_DESIGN = {
 </script>
 <script>
 /* the build */
-globalThis.DESIGNER_BUILD = {"commit":"87f214e","dirty":false,"version":"2.1.0","built":"2026-12-04 11:46"};
+globalThis.DESIGNER_BUILD = {"commit":"efe2cc8","dirty":false,"version":"2.1.0","built":"2026-12-04 12:37"};
 </script>
 <script>
 /* designer/src/catalogue_data.js */
@@ -5910,6 +5932,7 @@ Object.assign(TIPS, {
   d_lognormal: ['Lognormal', 'For a quantity that keeps its sign (a ratio, a cost, the size of a fall): the median and the sd on the log scale (0.1 is about +-20% for 95% of draws). Central value: the median.', 'draw_lognormal(log(0.15), 0.1, name = "x")'],
   d_uniform: ['Uniform', 'Any value between min and max, equally likely. Central value: the midpoint.', 'draw_uniform(0.4, 0.8, name = "x")'],
   dname: ['The parameter\'s name', 'Identifies its draw: the same name elsewhere is the same draw (a deliberate correlation); one name may not have two distributions in a scenario. Keep it when you rerun, so the draws are reproducible.', 'name = "glp1_effect"'],
+  tipsw: ['Hover tips', 'On: rest the pointer on anything for a second for its explanation (or focus it from the keyboard). Off: nothing explains itself on hover, the browser\'s own labels included; a click on a ? still does. Kept in this browser.', ''],
   undo: ['Undo', 'Undo the last change (Ctrl+Z). A drag, or a stretch of typing, is one step.', ''],
   redo: ['Redo', 'Redo what was undone (Ctrl+Shift+Z or Ctrl+Y).', ''],
   pathway: ['Pathway', 'The scenario as a map: each policy a node, each arrow a rule that makes one policy follow another. Drag from a policy\'s pink handle to another policy (or click the handle) and choose what the arrow means: the rule is written into the second policy\'s Eligible. Click an arrow\'s label to change or remove it. The scenario runs its policies in an order where every arrow points forward.', ''],
@@ -6453,24 +6476,25 @@ const VIEWS = [
   { k: 'part', slug: 'taking-part', label: 'Taking part', n: 3, q: 'Who takes part, and for how long?' },
   { k: 'eff', slug: 'effect', label: 'Effect', n: 4, q: 'What changes for those taking part, and by how much?' },
   { k: 'scen', slug: 'scenarios', label: 'Scenarios', sub: 'policies combined' },
+  // the open policy in words, in the file and in R (Chris, 2026-12-04: the stage tabs' third column, moved to a tab of its own before the
+  // file, so the stage tabs give their room to the blocks)
+  { k: 'sum', slug: 'summary', label: 'Summary', sub: 'a policy in words, file, R' },
   { k: 'file', slug: 'file', label: 'File and tester', sub: 'the output, one person' }];
 const VIEW = Object.fromEntries(VIEWS.map((v) => [v.k, v]));
-const STAGE_KEY = { elig: 'eligible', reach: 'reached', part: 'participated', eff: 'effect' };   // the stage's name in the file and in R
 let view = 'idea';
 const isStage = (v) => STAGES.includes(v);
 const safeText = (f) => { try { return f(); } catch (e) { return `(not written yet: ${e.message})`; } };
-// the open policy's stage k: as the scenarios file writes it, and as the R code does
-const stageYaml = (p, k) => { const o = CORE.yamlPolicy(p)[STAGE_KEY[k]]; return o === undefined ? `# no ${STAGE_KEY[k]} yet` : CORE.dump({ [STAGE_KEY[k]]: o }, 0); };
-const stageCode = (p, k) => CORE.polParts(p)[STAGE_KEY[k]] || `# no ${STAGE_KEY[k]} yet`;
+// the open policy as the scenarios file writes it: its entry of the file's policies list (the file holds only the policies of a scenario)
+const polYaml = (p) => CORE.dump({ policies: [CORE.yamlPolicy(p)] }, 0);
 const stageSum = (p) => { const w = stageWords(p); return { elig: w.elig, reach: w.rea, part: w.par, eff: w.eff.join('; ') || 'none yet' }; };
 const tabBar = () => {
   const p = S.policies[sel], sum = p ? stageSum(p) : {};
-  const tab = (v) => { const stage = isStage(v.k), small = stage ? (p ? sum[v.k] : v.q) : v.sub;
+  const tab = (v) => { const stage = isStage(v.k), small = stage ? (p ? sum[v.k] : v.q) : v.k === 'sum' && p ? `${p.name}: words, file, R` : v.sub;
     return `<button class="vtab${stage ? ' stage' : ''}" role="tab" id="t-${v.k}" data-view="${v.k}" aria-selected="${view === v.k}" aria-controls="${stage ? 'v-stage' : 'v-' + v.k}" tabindex="${view === v.k ? 0 : -1}"${stage ? ` aria-label="Step ${v.n}: ${v.label}" aria-describedby="ts-${v.k}"` : ''}>`
       + `<b>${v.n ? `<span class="n" aria-hidden="true">${v.n}</span>` : ''}${esc(v.label)}${v.k === 'file' ? '<span class="cnt" id="tb-file-n" hidden></span>' : ''}</b>`
       + `<small id="ts-${v.k}" title="${esc(small)}">${esc(small)}</small></button>`; };
   return `${tab(VIEW.idea)}<div class="vgroup" role="none"><span class="vcap" aria-hidden="true">${p ? `policy <b>${esc(p.name)}</b>, step by step` : 'a policy, step by step'}</span>`
-    + `<div class="vrow" role="none">${STAGES.map((k) => tab(VIEW[k])).join('<span class="varr" aria-hidden="true">→</span>')}</div></div>${tab(VIEW.scen)}${tab(VIEW.file)}`;
+    + `<div class="vrow" role="none">${STAGES.map((k) => tab(VIEW[k])).join('<span class="varr" aria-hidden="true">→</span>')}</div></div>${tab(VIEW.scen)}${tab(VIEW.sum)}${tab(VIEW.file)}`;
 };
 // the first tab: the four stages, each with the open policy's own words, as a route whose bars narrow (the narrowing only, no numbers)
 const ideaRoute = () => { const p = S.policies[sel], sum = p ? stageSum(p) : {};
@@ -6483,7 +6507,7 @@ let EXLIST = null;                // the examples of the "Start from" list, with
 const ideaExamples = () => { if (!EXLIST) EXLIST = [...$('ex').options].map((o) => { const d = EX[o.value]();
     return { k: o.value, label: o.textContent, pols: d.policies.map((q) => q.name), scen: d.scenarios.map((x) => x.name) }; });
   return EXLIST.map((x) => `<button class="excard" data-loadex="${esc(x.k)}"><b>${esc(x.label)}</b><small>${x.pols.length} polic${x.pols.length === 1 ? 'y' : 'ies'}: ${esc(x.pols.join(', '))}</small><small>${x.scen.length ? `scenario${x.scen.length === 1 ? '' : 's'}: ${esc(x.scen.join(', '))}` : 'no scenario yet'}</small></button>`).join(''); };
-// the policy strip of the four stage tabs, the stage itself (an introduction, then the one-page editor's station for it), the way on
+// the policy strip of the four stage tabs and the Summary, the stage itself (an introduction, then the one-page editor's station for it), the way on
 const pstrip = (p) => `<div class="pmeta">${headUI(p)}${notesUI(p)}</div>`;
 const stageCard = (p, k) => `<div class="intro"><p class="q">${esc(VIEW[k].q)}</p><p>${esc(TIPS['st_' + k][1])}</p></div>${stageUI(p, k, true)}`;
 const stepNav = (k) => { const i = VIEWS.findIndex((v) => v.k === k), prev = VIEWS[i - 1], next = VIEWS[i + 1];
@@ -6491,12 +6515,16 @@ const stepNav = (k) => { const i = VIEWS.findIndex((v) => v.k === k), prev = VIE
 const tabsRender = () => {
   document.body.dataset.tab = view;                                    // (not data-view: the buttons that open a tab carry that)
   const f = document.activeElement && document.activeElement.closest && document.activeElement.closest('#tabbar [role=tab]');
-  $('tabbar').innerHTML = tabBar(); if (f) $('t-' + view).focus();          // the keyboard stays on the tab bar
-  { const tb = $('tabbar'), tv = $('t-' + view); if (tv.offsetLeft < tb.scrollLeft || tv.offsetLeft + tv.offsetWidth > tb.scrollLeft + tb.clientWidth) tb.scrollLeft = tv.offsetLeft - 16; }
-  for (const [id, on] of [['v-idea', view === 'idea'], ['v-stage', isStage(view)], ['v-scen', view === 'scen'], ['v-file', view === 'file']]) $(id).hidden = !on;
-  const p = S.policies[sel];
+  $('tabbar').innerHTML = tabBar(); if (f) $('t-' + view).focus();          // the keyboard stays on the tab bar (it wraps, never scrolls)
+  for (const [id, on] of [['v-idea', view === 'idea'], ['v-stage', isStage(view)], ['v-scen', view === 'scen'], ['v-sum', view === 'sum'], ['v-file', view === 'file']]) $(id).hidden = !on;
+  const p = S.policies[sel], withPol = isStage(view) || view === 'sum';
+  $('pstrip').hidden = !withPol;
   if (view === 'idea') { $('idea-route').innerHTML = ideaRoute(); $('idea-ex').innerHTML = ideaExamples(); }
-  if (isStage(view)) { $('phead').innerHTML = p ? pstrip(p) : ''; $('editor').innerHTML = p ? stageCard(p, view) : NOPOL; $('delp').hidden = !p; }
+  if (withPol) { $('phead').innerHTML = p ? pstrip(p) : ''; $('delp').hidden = !p; }
+  if (isStage(view)) $('editor').innerHTML = p ? stageCard(p, view) : NOPOL;
+  if (view === 'sum') { $('sum-none').hidden = !!p; $('sum-body').hidden = !p;
+    const inFile = p && CORE.usedPolicies(S).includes(p.name);
+    $('sum-unused').textContent = p && !inFile ? `${p.name} is in no scenario yet, so the file does not hold it: this is how it will read once it is in one (the Scenarios tab).` : ''; }
   for (const el of document.querySelectorAll('[data-stepnav]')) el.innerHTML = stepNav(el.dataset.stepnav === 'stage' ? view : el.dataset.stepnav);
   if (view === 'file') { $('perspol').innerHTML = S.policies.map((q, i) => opt(String(i), q.name, i === sel)).join('');
     const used = CORE.usedPolicies(S), out = S.policies.filter((q) => !used.includes(q.name)).map((q) => q.name);
@@ -6504,7 +6532,7 @@ const tabsRender = () => {
     $('unused').textContent = out.length ? `Not in any scenario, so not in the file: ${out.join(', ')} (put ${out.length === 1 ? 'it' : 'them'} in a scenario on the Scenarios tab).` : ''; }
 };
 const tabsSide = () => { const p = S.policies[sel];                       // what follows every change, a dragged number's included
-  if (isStage(view) && p) { $('stage-yaml').textContent = safeText(() => stageYaml(p, view)); $('stage-code').textContent = safeText(() => stageCode(p, view)); }
+  if (view === 'sum' && p) { $('pol-yaml').textContent = safeText(() => polYaml(p)); $('pol-code').textContent = safeText(() => polR(p)); }
   if (view === 'file') $('yaml').textContent = yamlText();
 };
 const setView = (v, focus) => {
@@ -6851,14 +6879,33 @@ let popAnchor = null;
 const popAt = (anchor, html) => { popAnchor = anchor; pop.innerHTML = html; pop.classList.add('on'); place(pop, anchor); const b = pop.querySelector('button'); if (b) b.focus(); };
 const popClose = () => { const had = pop.contains(document.activeElement); pop.classList.remove('on');
   if (had && popAnchor && document.body.contains(popAnchor)) popAnchor.focus(); };   // the keyboard keeps its place
-let tipT = null, tipFor = null;
+// The explanations on hover (Chris, 2026-12-04: "a longer threshold before it appears and a way to disable the functionality altogether"):
+// one appears once the pointer has rested TIP_DELAY ms on a thing (it was 450 ms, 80 on a ?), or at once when the KEYBOARD focuses a ?,
+// a block or a number (the focus a mouse click gives shows none: the pointer has its delay). The "Hover tips" switch in the header turns
+// them off, kept in this browser; off, the browser's own hover labels (title attributes) are held back too. A click on a ? always
+// explains (the page's click handler): it is a request, not a hover.
+const TIP_DELAY = 1000, TIPS_KEY = 'policy-designer-tips';
+let tipT = null, tipFor = null, tipsOn = true;
+try { tipsOn = localStorage.getItem(TIPS_KEY) !== 'off'; } catch (e) { /* storage off: on */ }
 const showTip = (el) => { const t = tipOf(el.dataset.tip); if (!t || !t[1]) return;
   tip.innerHTML = `${t[0] ? `<b>${esc(t[0])}</b>` : ''}${esc(t[1])}${t[2] ? `<code>${esc(t[2])}</code>` : ''}`; tip.classList.add('on'); place(tip, el); tipFor = el; };
 const hideTip = () => { clearTimeout(tipT); tip.classList.remove('on'); tipFor = null; };
 document.addEventListener('mouseover', (ev) => { if (document.body.classList.contains('dragging') || scrubbing) return; const el = ev.target.closest('[data-tip]');
-  if (!el) { if (tipFor) hideTip(); return; } if (el === tipFor) return; clearTimeout(tipT); tipT = setTimeout(() => showTip(el), el.classList.contains('i') ? 80 : 450); });
-document.addEventListener('focusin', (ev) => { const el = ev.target.closest('[data-tip]'); if (el && (el.classList.contains('i') || el.classList.contains('tile') || el.classList.contains('scrub'))) showTip(el); });
+  if (!tipsOn) { if (tipFor && el !== tipFor) hideTip(); return; }          // off: only a clicked ? shows one, gone when the pointer leaves it
+  if (!el) { if (tipFor) hideTip(); return; } if (el === tipFor) return; clearTimeout(tipT); tipT = setTimeout(() => showTip(el), TIP_DELAY); });
+document.addEventListener('focusin', (ev) => { if (!tipsOn) return; const el = ev.target.closest('[data-tip]');
+  if (el && (el.classList.contains('i') || el.classList.contains('tile') || el.classList.contains('scrub')) && el.matches(':focus-visible')) showTip(el); });
 document.addEventListener('focusout', () => hideTip());
+// off, every title attribute is parked in data-ttl (and new ones as the page redraws: the observer), and put back when switched on
+const titleObs = new MutationObserver(() => { for (const e of document.querySelectorAll('[title]')) { e.dataset.ttl = e.getAttribute('title'); e.removeAttribute('title'); } });
+const applyTips = () => {
+  const b = $('tipsw'); if (b) { b.setAttribute('aria-pressed', String(tipsOn)); b.textContent = `Hover tips: ${tipsOn ? 'on' : 'off'}`; }
+  if (tipsOn) { titleObs.disconnect(); for (const e of document.querySelectorAll('[data-ttl]')) { e.setAttribute('title', e.dataset.ttl); delete e.dataset.ttl; } }
+  else { titleObs.takeRecords(); titleObs.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['title'] });
+    for (const e of document.querySelectorAll('[title]')) { e.dataset.ttl = e.getAttribute('title'); e.removeAttribute('title'); } } };
+document.addEventListener('click', (ev) => { if (!ev.target.closest('#tipsw')) return;
+  tipsOn = !tipsOn; try { localStorage.setItem(TIPS_KEY, tipsOn ? 'on' : 'off'); } catch (e) { /* storage off: this visit only */ }
+  hideTip(); applyTips(); toast(tipsOn ? 'Hover tips on: rest the pointer on anything for a second' : 'Hover tips off: click a ? to read one'); });
 const menuFor = (d, anchor) => {
   // each place once (a scenario is a column of the board AND its pathway map: the same zone), and only the places on screen (the tabbed
   // page hides its other tabs)
@@ -7133,6 +7180,7 @@ try { const s = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (s && s.S && !problemsOf(Object.assign({ format: FORMAT, version: FVER }, s.S)).length) { S = { notes: s.S.notes || '', policies: s.S.policies.map(normalised), scenarios: s.S.scenarios }; sel = s.sel || 0; start = null; } } catch (e) { /* storage off */ }
 $('persona-in').innerHTML = personaUI();             // the person's inputs, once (typing in them repaints only the answer)
 if (start) load(start); else render();
+applyTips();                                         // the Hover tips switch as this browser last left it
 }
 </script>
 </body>
