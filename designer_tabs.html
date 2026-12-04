@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<!-- built by docs/user_docs/slides/designer/build_designer.R on 2026-12-04 12:37 from the sources at efe2cc8 for IMPACTncdEngland2026 2.1.0; edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/designer/build_designer.R on 2026-12-04 13:42 from the sources at 209386d for IMPACTncdEngland2026 2.1.0; edit the sources, not this file -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Policy designer (tabbed)</title>
@@ -13,14 +13,22 @@
 /* VOICE work: a planning tool for modellers, calm and exact
    IDEA a care pathway drawn as a route map: eligible, reached, taking part, effect are stations on one line; the parts are blocks
    PICTURE shelves of blocks on the left (effects, people, rules), dragged onto the route; values are dragged too (sliders, bars, numbers)
-   COLOUR ice ground, ink, white panels, one hot pink for what needs attention and for where a block can land; night ink ground
+   COLOUR (2026-12-04: four themes, the THEMES below) light ground, ink, white panels, one hot pink for what needs attention and for
+   where a block can land; night: ink ground
    TYPE Space Grotesk for titles and station names, Inter for text, a mono face for code and numbers
    LAYOUT laptop: shelves | route | words and code; scenario board under; 1100px: shelves as a band; phone: one column
    Version 3 (Chris, 2026-12-02): more drag and drop, fewer tick boxes and buttons, an explanation on every feature, more than one
    "differs by" (a table by two groups, or adjustments that multiply). */
-:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--panel:light-dark(#ffffff,#0b3140);--line:light-dark(#b9d6e1,#1f4b5c);--soft:light-dark(#4a6470,#9fc0cc);--hot:#ff2e7e;--hotbg:light-dark(#ffe3ee,#4a1430);--ok:light-dark(#1d7a4f,#5fd49a);--route:light-dark(#06222e,#9fe1f5);--code:light-dark(#f2f9fb,#08293a);--on:light-dark(#ffffff,#06222e);
-  --people:light-dark(#1f5fd6,#8db6ff);--people-bg:light-dark(#e6eeff,#152f58);--rules:light-dark(#a35800,#ffc266);--rules-bg:light-dark(#fff1dc,#3f2d0e);
-  --unc:light-dark(#7438d0,#c9a8ff);--unc-bg:light-dark(#f1e8ff,#2f2152);--eff:light-dark(#0b7a54,#62d6a4);--eff-bg:light-dark(#ddf4ea,#0e3a2c)}
+/* THEMES (Chris, 2026-12-04: "a theme selector with another default because the current one lacks contrast"): every colour is a variable;
+   html[data-theme] picks a set -- the Theme menu in the header, kept in this browser and applied in the page's <head> before it paints.
+   clear (the default; no attribute): a light grey ground, white panels, near-black ink, borders at 3:1 or more on white (WCAG's for
+   controls), darker secondary text, a deeper pink that carries white text; contrast: black on white, black borders; ice: the light
+   colours as they were (pale blue); night: the dark ones as they were. Until 2026-12-04 the page followed the computer: ice, or night
+   when it was set to dark. */
+:root{color-scheme:light;--bg:#eef1f4;--ink:#0a1419;--panel:#ffffff;--line:#7d8e97;--soft:#3a4a52;--hot:#cc0058;--hotbg:#ffe1ec;--ok:#16683f;--route:#0a1419;--code:#f1f4f6;--on:#ffffff;--people:#1a4fb8;--people-bg:#e4ecfb;--rules:#8a4a00;--rules-bg:#fdefd9;--unc:#6330b8;--unc-bg:#efe6fd;--eff:#0a6a49;--eff-bg:#dbf1e7;--on-hot:#ffffff;--warn:#a87e00;--bad:#b3261e}
+html[data-theme=contrast]{--bg:#ffffff;--ink:#000000;--panel:#ffffff;--line:#000000;--soft:#1f1f1f;--hot:#b0004b;--hotbg:#ffe0ec;--ok:#0b5a33;--route:#000000;--code:#f0f0f0;--on:#ffffff;--people:#0b3a9c;--people-bg:#e2eafc;--rules:#6e3a00;--rules-bg:#fdecd3;--unc:#4f1f9c;--unc-bg:#ece2fc;--eff:#064d34;--eff-bg:#d8efe5;--on-hot:#ffffff;--warn:#8a6600;--bad:#a1140f}
+html[data-theme=ice]{--bg:#dff1f7;--ink:#06222e;--panel:#ffffff;--line:#b9d6e1;--soft:#4a6470;--hot:#ff2e7e;--hotbg:#ffe3ee;--ok:#1d7a4f;--route:#06222e;--code:#f2f9fb;--on:#ffffff;--people:#1f5fd6;--people-bg:#e6eeff;--rules:#a35800;--rules-bg:#fff1dc;--unc:#7438d0;--unc-bg:#f1e8ff;--eff:#0b7a54;--eff-bg:#ddf4ea;--on-hot:#06222e;--warn:#d9a400;--bad:#b3261e}
+html[data-theme=night]{color-scheme:dark;--bg:#06222e;--ink:#dff1f7;--panel:#0b3140;--line:#1f4b5c;--soft:#9fc0cc;--hot:#ff2e7e;--hotbg:#4a1430;--ok:#5fd49a;--route:#9fe1f5;--code:#08293a;--on:#06222e;--people:#8db6ff;--people-bg:#152f58;--rules:#ffc266;--rules-bg:#3f2d0e;--unc:#c9a8ff;--unc-bg:#2f2152;--eff:#62d6a4;--eff-bg:#0e3a2c;--on-hot:#06222e;--warn:#d9a400;--bad:#ffb4ab}
 .k-people{--k:var(--people);--kbg:var(--people-bg)}
 .k-rules{--k:var(--rules);--kbg:var(--rules-bg)}
 .k-unc{--k:var(--unc);--kbg:var(--unc-bg)}
@@ -141,7 +149,7 @@ pre,code,.scrub{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt
 .chk-list li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;font-size:14.5px}
 .chk-list li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--ok)}
 .chk-list li.bad::before{background:var(--hot)}
-.chk-list li.warn::before{background:#d9a400}
+.chk-list li.warn::before{background:var(--warn)}
 .comb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);font-size:13.5px}
 .comb select{min-height:30px;font-size:13.5px}
 #mchecks,#checks{max-height:260px;overflow:auto}   /* a long message scrolls: the page below does not move while you drag */
@@ -187,6 +195,7 @@ input.dname{min-height:28px;font:13px "JetBrains Mono",monospace;width:auto}
 #tip{position:fixed;z-index:60;max-width:min(360px,92vw);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 24px rgb(0 0 0/.25);display:none;pointer-events:none}
 #tip.on{display:block}
 #tipsw[aria-pressed=false]{color:var(--soft);border-style:dashed}   /* the Hover tips switch, off */
+.themesel{display:inline-flex;gap:6px;align-items:center;font-size:15px}
 #tip b{display:block;font-family:"Space Grotesk",sans-serif;font-size:15px;margin-bottom:3px}
 #tip code{display:block;margin-top:6px;font:12.5px/1.4 "JetBrains Mono",monospace;opacity:.85;white-space:pre-wrap}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:70}
@@ -198,25 +207,27 @@ input.dname{min-height:28px;font:13px "JetBrains Mono",monospace;width:auto}
 .fx { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 260px; }
 .ftext { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; flex: 1 1 240px; min-width: 180px; padding: 4px 6px; border: 1px solid var(--line, #c9d1dc); border-radius: 6px; }
 .fmsg { font-size: 11.5px; color: var(--eff, #0b7a54); }
-.fmsg.bad { color: light-dark(#b3261e, #ffb4ab); }   /* dark: 2.1:1 on the card before (Phase 4 contrast check) */
+.fmsg.bad { color: var(--bad); }   /* night: #ffb4ab (#b3261e was 2.1:1 on its card: Phase 4 contrast check) */
 .fxb { font-style: italic; font-weight: 600; }
 .persona-out td, .persona-out th { padding: 2px 8px; text-align: left; font-size: 12.5px; }
 </style>
 <style>
 /* the tabbed layout (a trial, 2026-12-04): the same parts as page.html, over eight tabs -- the idea, the four stages of the open
-   policy (drawn as one route on the tab bar), the scenarios, the open policy's summary, and the file with the persona tester */
+   policy (drawn as one route on the tab bar), the strategies, the open policy's summary, and the file with the persona tester */
 /* the tab bar is no scroll box (Chris, 2026-12-04: "an unnecessary scrollbar to the right"): its line is DRAWN under the tabs -- the open
    tab, painted over it, opens into the page -- where a border needed the open tab 1 px lower, which made the bar 1 px taller than its
-   box and gave it a vertical scrollbar; one row from 1280 px wide, wrapped below that */
-.vtabs{position:relative;display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;padding:6px max(3vw,16px) 0;margin-bottom:16px;background:linear-gradient(var(--line),var(--line)) left bottom/100% 1px no-repeat}
-.vtab{display:grid;align-content:start;gap:1px;text-align:left;min-height:58px;padding:8px 9px 9px;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0;background:transparent;flex:0 0 auto;width:max-content;max-width:170px}
+   box and gave it a vertical scrollbar; one row from 1280 px wide, wrapped below that. The line is a pseudo-element, never a background
+   image: tests/contrast.js skips text over an image (a gradient here left the tab names unmeasured, efe2cc8 to 2026-12-04) */
+.vtabs{position:relative;display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;padding:6px max(3vw,16px) 0;margin-bottom:16px}
+.vtabs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
+.vtab{display:grid;align-content:start;gap:1px;text-align:left;min-height:58px;padding:8px 9px 9px;border:1px solid transparent;border-bottom:0;border-radius:12px 12px 0 0;background:transparent;flex:0 0 auto;width:max-content;max-width:170px;position:relative;z-index:1}
 .vtab:hover{border-color:var(--line);background:color-mix(in srgb,var(--panel) 55%,transparent)}
 .vtab b{font:700 15.5px "Space Grotesk",Inter,sans-serif;display:flex;gap:7px;align-items:center;white-space:nowrap}
 .vtab small{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:148px;display:block}
 .vtab.stage small{max-width:112px}
 .vtab[aria-selected=true]{background:var(--panel);border-color:var(--line);box-shadow:inset 0 3px 0 var(--hot)}
 .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--route);color:var(--bg);font:700 12.5px Inter,sans-serif}
-.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--hot);color:#06222e;font:700 12px Inter,sans-serif}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--hot);color:var(--on-hot);font:700 12px Inter,sans-serif}
 .cnt[hidden]{display:none}
 .vgroup{display:grid;gap:0;flex:0 0 auto;border-top:3px solid var(--route);border-radius:3px 3px 0 0;margin:0 2px}
 .vcap{font-size:12.5px;color:var(--soft);padding:2px 6px 0;white-space:nowrap}
@@ -293,6 +304,8 @@ button.next:hover{border-color:var(--hot)}
 @media(max-width:520px){.vtab small,.vcap{display:none}.vtab{min-height:0;padding:6px 9px 7px}}   /* a phone: the tab names only (the bar wraps)*/
 @media(max-width:720px){.cascade{grid-template-columns:minmax(0,1fr)}.station::after{display:none}.pmeta{grid-template-columns:minmax(0,1fr)}.vtab small{max-width:150px}}
 </style>
+<script>/* the colour theme this browser chose (the Theme menu; designer.css, THEMES), set before the page paints */
+try { const t = localStorage.getItem('policy-designer-theme'); if (['contrast', 'ice', 'night'].includes(t)) document.documentElement.dataset.theme = t; } catch (e) { /* storage off: the default */ }</script>
 </head>
 <body>
 <header class="top">
@@ -305,29 +318,31 @@ button.next:hover{border-color:var(--hot)}
     <select id="ex"><option value="glp1">GLP-1 drug</option><option value="hc">NHS Health Check and referrals</option><option value="alc">Alcohol duty and tobacco ban</option><option value="wm">Weight management (two groups at once)</option><option value="path">A pathway: a programme, then a drug</option><option value="alt">Alternatives: statins or lifestyle</option><option value="empty">An empty policy</option></select>
     <button id="undo" data-tip="undo" aria-label="undo" disabled>↶ Undo</button><button id="redo" data-tip="redo" aria-label="redo" disabled>↷ Redo</button>
     <button id="reset">Reset</button>
-    <button id="filemenu" data-tip="file">Save / open</button><input type="file" id="fileinp" accept=".yaml,.yml,.json,.R,.r,.txt" hidden>
+    <button id="filemenu" data-tip="file">Save / open</button><input type="file" id="fileinp" accept=".yaml,.yml,.R,.r,.txt" hidden>
     <button id="tipsw" data-tip="tipsw" aria-pressed="true">Hover tips: on</button>
+    <label class="themesel" data-tip="theme">Theme <select id="theme" aria-label="colour theme"><option value="clear">Clear</option><option value="contrast">High contrast</option><option value="ice">Ice (the original)</option><option value="night">Night (dark)</option></select></label>
   </div>
 </header>
 <nav class="vtabs" id="tabbar" role="tablist" aria-label="The design, step by step"></nav>
 <main>
   <section class="view idea" id="v-idea" role="tabpanel" aria-labelledby="t-idea">
     <div class="lede">
-      <h2>A policy scenario, one step at a time</h2>
-      <p>IMPACTncd England compares a <b>baseline</b> with <b>what-if scenarios</b>. Here a scenario is made of <b>policies</b>, and every policy is written in the same four steps: who is eligible, who is reached, who takes part, and what changes for them. You state each step; the model keeps every person's state from year to year and counts what each step did (the cascade table).</p>
+      <h2>Policies and strategies, one step at a time</h2>
+      <p>IMPACTncd England compares a <b>baseline</b> with <b>what-if scenarios</b>. Here you design a <b>strategy</b>: one or more <b>policies</b> run together, which the model runs as a scenario. Every policy is written in the same four steps: who is eligible, who is reached, who takes part, and what changes for them. You state each step; the model keeps every person's state from year to year and counts what each step did (the cascade table).</p>
     </div>
     <div class="cascade" id="idea-route"></div>
     <p class="note" style="margin:0">Each step narrows the one before: only the eligible can be reached, only those reached can take part, and the effect acts on those taking part (and, with a fade, for a while after they stop). The bars show that narrowing only, not numbers. A tax or a ban is a policy too: everyone eligible is reached, and everyone reached takes part.</p>
     <div class="ideagrid">
       <div class="card"><h3>Numbers that differ, or are uncertain</h3><p>Any number after Eligible (a share, a cost, the size of an effect) can differ between people, by deprivation, sex, age or a diagnosis for example, or be uncertain: one value drawn per iteration from a distribution you choose (its central value when the design says <code>stochastic: no</code>).</p></div>
-      <div class="card"><h3>From policies to scenarios <button data-view="scen">Scenarios tab</button></h3><p>A scenario runs one or more policies, in the order listed. A policy can refer its participants to a later one (a Health Check to statins) or read another policy's history (a drug after two years of a programme). When two policies change the same exposure for one person, you choose how the changes combine. The baseline, sc0, is made for you: it carries every policy's own columns at 0, so every scenario is compared with the same baseline.</p></div>
-      <div class="card"><h3>What you take away <button data-view="file">File and tester tab</button></h3><p>A <b>scenarios file</b> (.yaml): the model reads it when a copy of the design names it on its <code>scenarios:</code> line, and <code>run()</code> then runs the baseline and every scenario of the file, in R or in Docker, with no R code to write. The same policies as an <b>R script</b>, if you prefer code. And before any run, <b>try one person</b>: the page evaluates each step of a policy for a person you describe (shares are chances, not outcomes).</p></div>
+      <div class="card"><h3>From policies to strategies <button data-view="scen">Strategies tab</button></h3><p>A strategy runs one or more policies, in the order listed. A policy can refer its participants to a later one (a Health Check to statins) or read another policy's history (a drug after two years of a programme). When two policies change the same exposure for one person, you choose how the changes combine. The model runs each strategy as a scenario, compared with the baseline, sc0, made for you: it carries every policy's own columns at 0, so every strategy is compared with the same baseline.</p></div>
+      <div class="card"><h3>What you take away <button data-view="file">File and tester tab</button></h3><p>A <b>scenarios file</b> (.yaml): the model reads it when a copy of the design names it on its <code>scenarios:</code> line, and <code>run()</code> then runs the baseline and every strategy of the file, each as a scenario, in R or in Docker, with no R code to write. The same policies as an <b>R script</b>, if you prefer code. And before any run, <b>try one person</b>: the page evaluates each step of a policy for a person you describe (shares are chances, not outcomes).</p></div>
     </div>
     <div class="card howto"><h3>How to use this page</h3><ul>
       <li>Go through the tabs from left to right, and back to any of them at any time. Steps 1 to 4 edit one policy at a time: choose it, or start a new one, at the top of those tabs. Summary shows that policy whole: in words, as the file writes it, and in R.</li>
       <li>Drag blocks from the shelves beside each step: <span class="kh k-people">People</span> (who), <span class="kh k-rules">Rules</span>, <span class="kh k-unc">Uncertainty</span> and <span class="kh k-eff">Effects</span>. Each step's shelves show only what that step can take. Or click a block (Enter on the keyboard) for a list of where it can go.</li>
       <li>Drag a number left or right to change it, or click it to type one. Drag a placed block back onto the shelves to remove it.</li>
       <li>Rest the pointer on anything for a second, or click a <span class="i" aria-hidden="true">?</span>, for an explanation. "Hover tips" at the top turns the explanations on hover off (a click on a ? still explains).</li>
+      <li>"Theme" at the top changes the colours: Clear (the default), High contrast, Ice (the page's original colours) or Night (dark).</li>
       <li>Your design is kept in this browser. Undo and Redo cover every change; Save / open exports the design or opens a file.</li>
     </ul></div>
     <div><h3>Start from an example</h3><div class="excards" id="idea-ex"></div><p class="note">It replaces the open design (Undo goes back). Example numbers are ILLUSTRATIVE.</p></div>
@@ -345,9 +360,9 @@ button.next:hover{border-color:var(--hot)}
   </section>
   <section class="view board" id="v-scen" role="tabpanel" aria-labelledby="t-scen" hidden>
     <div class="intro"><p class="q">Which policies run together, and in what order?</p>
-      <p>A scenario runs the policies you put in it, in the listed order. A policy that is referred to, or that reads another policy's history, must come after that policy: the pathway below draws those links as arrows, and "Put in order" fixes the order. When two or more of a scenario's policies change the same exposure, choose under the scenario how the changes combine. The baseline, sc0, is made for you.</p></div>
-    <div class="row" style="justify-content:space-between"><h2>Scenarios <span class="i" tabindex="0" data-tip="scenarios">?</span></h2><button id="addsc">Add a scenario</button></div>
-    <p class="hint">Drag a policy into a scenario, or click it for a list.</p>
+      <p>A strategy runs the policies you put in it, in the listed order. A policy that is referred to, or that reads another policy's history, must come after that policy: the pathway below draws those links as arrows, and "Put in order" fixes the order. When two or more of a strategy's policies change the same exposure, choose under the strategy how the changes combine. The model runs each strategy as a scenario, compared with the baseline, sc0, made for you.</p></div>
+    <div class="row" style="justify-content:space-between"><h2>Strategies <span class="i" tabindex="0" data-tip="scenarios">?</span></h2><button id="addsc">Add a strategy</button></div>
+    <p class="hint">Drag a policy into a strategy, or click it for a list.</p>
     <div id="lib" aria-label="Policies to drag"></div>
     <div class="cols" id="cols"></div>
     <div class="card" id="pathway" style="margin-top:14px"></div>
@@ -363,14 +378,13 @@ button.next:hover{border-color:var(--hot)}
     <div class="fcol">
       <div class="card">
         <div class="pwhead"><h2>The scenarios file <span class="i" tabindex="0" data-tip="file">?</span></h2><div class="row" style="margin:0"><button class="next" data-file="yaml">Download</button><button data-copy="yaml">Copy</button><button data-file="open">Open a file…</button></div></div>
-        <p class="note">What the model reads. Save it next to a copy of the design and name it there, <code id="yname">scenarios: ./design.yaml</code>; <code>run()</code> then runs the baseline and every scenario below.</p>
+        <p class="note">What the model reads. Save it next to a copy of the design and name it there, <code id="yname">scenarios: ./design.yaml</code>; <code>run()</code> then runs the baseline and every strategy below, each as a scenario.</p>
         <p class="note" id="unused"></p>
         <pre id="yaml"></pre>
       </div>
       <details class="card"><summary>The same policies as an R script</summary>
         <div class="row"><button data-file="r">Download the R script</button><button data-copy="code">Copy</button></div><pre id="code" style="margin-top:8px"></pre></details>
-      <div class="card"><h2>Design notes <span class="i" tabindex="0" data-tip="dnotes">?</span></h2><textarea id="dnotes" data-note="design" rows="4" placeholder="what this design is for, its sources, open questions" aria-label="notes on the whole design" style="margin-top:8px"></textarea>
-        <div class="row"><button data-file="json">Export the design (.json)</button></div></div>
+      <div class="card"><h2>Design notes <span class="i" tabindex="0" data-tip="dnotes">?</span></h2><textarea id="dnotes" data-note="design" rows="4" placeholder="what this design is for, its sources, open questions" aria-label="notes on the whole design" style="margin-top:8px"></textarea></div>
     </div>
     <div class="fcol">
       <div class="card persona"><h2>Try one person <span class="i" tabindex="0" data-tip="persona">?</span></h2>
@@ -5233,7 +5247,7 @@ globalThis.MOCK_DESIGN = {
 </script>
 <script>
 /* the build */
-globalThis.DESIGNER_BUILD = {"commit":"efe2cc8","dirty":false,"version":"2.1.0","built":"2026-12-04 12:37"};
+globalThis.DESIGNER_BUILD = {"commit":"209386d","dirty":false,"version":"2.1.0","built":"2026-12-04 13:42"};
 </script>
 <script>
 /* designer/src/catalogue_data.js */
@@ -5883,7 +5897,7 @@ const TIPS = {
   p_refshare: ['Share referred', 'The share of those referred who are passed on.', 'refer_to("statins", share = 1)'],
   how: ['Relative, absolute or set to', 'Relative: a % change; absolute: a change in the exposure\'s units; set to: the value itself (after stopping, with a fade, it moves the value the kept share of the way).', 'relative = -0.1 · absolute = -8 · set_to = 0'],
   kind: ['What to scale', 'Incidence: new cases. Case fatality: deaths among the cases. Recording of a diagnosis: the probability that a case the model has made is recorded this year (a factor below 1 delays recording). A kind the disease lacks is greyed out.', 'scale_disease(disease, kind = "incd" | "mrtl" | "dgns", factor)'],
-  refto: ['Referred to', 'The policy the participants are passed to. It must come later in the scenario, and its Eligible rule must read "Referred by" this policy. A referral lasts the year it is made.', 'refer_to("statins")'],
+  refto: ['Referred to', 'The policy the participants are passed to. It must come later in the strategy, and its Eligible rule must read "Referred by" this policy. A referral lasts the year it is made.', 'refer_to("statins")'],
   refif: ['Only those with', 'Refer only the participants who meet this condition; with none, everyone taking part. Drag a person\'s attribute here.', 'refer_to("statins", if_ = ~ tchol >= 5)'],
   scrub: ['A number you can drag', 'Drag left or right to change it (hold Shift for small steps); click to type it; arrow keys step it.', ''],
   bars: ['Each group its own value', 'Drag a bar up or down, or drag or click its number. Drag the pink "differs by" chip onto the shelves to go back to one value.', '~ c(0.4, 0.45, 0.5, 0.55, 0.6)[as.integer(qimd)]'],
@@ -5904,21 +5918,21 @@ const TIPS = {
   e_prevent_init: ['Prevent starting smoking', 'Participants who would start smoking this year do not (a share of them).', 'prevent_smoking_initiation()'],
   e_prevent_relapse: ['Prevent relapse into smoking', 'Participants who would relapse this year do not (a share of them).', 'prevent_smoking_relapse()'],
   e_disease: ['Scale a disease probability', 'Multiplies the incidence, the case fatality or the recording of a diagnosis of the participants. Umbrella conditions (diabetes of any type, all cancers, ...) cannot be scaled: scale their components.', 'scale_disease("chd", "mrtl", 0.9)'],
-  e_oneof: ['Refer to one of several', 'Passes each participant to exactly ONE of several policies, in the shares you give (they add up to 100% or less; the rest are referred nowhere). One random number per person picks the policy, so nobody goes to two of them. Each policy reads its referrals with "Referred by" and comes later in the scenario.', 'refer_to_one_of(c(statins = 0.6, lifestyle = 0.4), if_ = ~ tchol >= 5)'],
+  e_oneof: ['Refer to one of several', 'Passes each participant to exactly ONE of several policies, in the shares you give (they add up to 100% or less; the rest are referred nowhere). One random number per person picks the policy, so nobody goes to two of them. Each policy reads its referrals with "Referred by" and comes later in the strategy.', 'refer_to_one_of(c(statins = 0.6, lifestyle = 0.4), if_ = ~ tchol >= 5)'],
   p_oneofshare: ['Share', 'The share of the referred who go to this policy. The shares of all the policies add up to 100% or less; a share can differ between people (drag a person\'s attribute here) or be uncertain (a distribution).', 'refer_to_one_of(c(statins = 0.6, lifestyle = 0.4))'],
   e_refer: ['Refer to another policy', 'Passes participants to another policy (a service it finds a need for), which reads them with "Referred by" in its Eligible rule.', 'refer_to("statins", if_ = ~ tchol >= 5)'],
   newpol: ['New policy', 'Click, or drag onto the policy tabs, to start a new policy.', 'policy("name", from = , eligible = , reached = , participated = , effect = )'],
   pnotes: ['Notes on this policy', 'Your assumptions, the sources of the numbers, what still needs checking. Shown in the words, written as comments above the policy in the R code, and kept in an exported design.', '# comments in the R code'],
-  dnotes: ['Design notes', 'Notes on the whole design: its purpose, sources, open questions. Written as comments at the top of the R code and kept in an exported design.', ''],
-  combine: ['How the changes combine', 'Two or more of this scenario\'s policies change this exposure. Compound (the default): each changes the value the earlier ones left. The largest only, or the first-listed only. Or the largest in full and each further change at k times its size. Under any rule but compound, every policy reads the value as it was before the year\'s policies, and the order no longer matters.', 'update_scenario(a, b, combine = list(bmi = "largest"))'],
-  file: ['Save and open', 'Download the SCENARIOS FILE (.yaml): the model reads it when a copy of the design names it in its scenarios: line, and run() then runs its scenarios (docs/user_docs/policies.md, section 12) -- in R or in Docker, no R code needed. Or download the R script (the same policies as policy() code, the design in its last line), or export the design (.json). Open any of them here again, or drop one onto the page.', 'scenarios: ./my_policies.yaml'],
+  dnotes: ['Design notes', 'Notes on the whole design: its purpose, sources, open questions. Written as comments at the top of the R code, and kept in the scenarios file and in the R script\'s design line.', ''],
+  combine: ['How the changes combine', 'Two or more of this strategy\'s policies change this exposure. Compound (the default): each changes the value the earlier ones left. The largest only, or the first-listed only. Or the largest in full and each further change at k times its size. Under any rule but compound, every policy reads the value as it was before the year\'s policies, and the order no longer matters.', 'update_scenario(a, b, combine = list(bmi = "largest"))'],
+  file: ['Save and open', 'Download the SCENARIOS FILE (.yaml): the model reads it when a copy of the design names it in its scenarios: line, and run() then runs each of its strategies as a scenario (docs/user_docs/policies.md, section 12) -- in R or in Docker, no R code needed. Or download the R script (the same policies as policy() code, and in its last line the whole design, policies in no strategy included). Open either here again, or drop one onto the page.', 'scenarios: ./my_policies.yaml'],
   fx: ['Write as a formula', 'The value as a formula in R, starting from what the blocks make: for what the blocks cannot say (a dose-response, a cap). It may use only the functions the model allows in a scenarios file -- arithmetic, comparisons, ifelse(), pmin(), pmax(), c(...)[...], %in%, the policy functions -- and read only the population\'s columns, exposures by their plain name, year and birth_year: a shared file cannot run any other R code. "blocks" goes back.', '~ pmin(0.8, 0.02 * (bmi - 30))'],
   pname: ['Policy name', 'Lower-case letters, digits and _, starting with a letter. It names the policy\'s own output columns (<name>_on_prvl, <name>_costs ...).', ''],
   from: ['From, to', 'The calendar years the policy acts. From must be within the simulated years; no To: to the end of the simulation.', 'policy("x", from = 2026, to = 2035)'],
   words: ['In words', 'The open policy as the page reads it: check that it says what you mean.', ''],
-  persona: ['Try one person', 'Describe one person; the page evaluates the open policy for them, step by step, as the model\'s year step evaluates its rules (the practice model of the training exercises runs the policy\'s own R code). Shares are chances, not outcomes; a history (never before, a recall interval) and referrals need a run. Before a full run of England, preview a scenario on the baseline instead: the R script does (cascade_preview()), and so does $preview_scenario() for a scenarios file.', ''],
+  persona: ['Try one person', 'Describe one person; the page evaluates the open policy for them, step by step, as the model\'s year step evaluates its rules (the practice model of the training exercises runs the policy\'s own R code). Shares are chances, not outcomes; a history (never before, a recall interval) and referrals need a run. Before a full run of England, preview a strategy on the baseline instead: the R script does (cascade_preview()), and so does $preview_scenario() for a scenarios file.', ''],
   code: ['R code', 'The code the page writes: copy it into a script. The model\'s own checks run when it is registered (update_scenario()); its baseline carries every policy\'s own columns, at 0.', ''],
-  scenarios: ['Scenarios', 'Drag policies into a scenario; it runs them in the listed order (drag to reorder, or onto the shelves to remove; with the keyboard: Enter on a policy below to add it, Alt and the arrow keys on a policy in a scenario to move it, Delete to take it out). A policy that refers to another must come before it. The baseline (sc0) is made for you.', 'IMPACTncd$update_scenario(health_check, statins)$run(1:2, "sc1")'],
+  scenarios: ['Strategies', 'A strategy: one or more policies run together. Drag policies into a strategy; it runs them in the listed order (drag to reorder, or onto the shelves to remove; with the keyboard: Enter on a policy below to add it, Alt and the arrow keys on a policy in a strategy to move it, Delete to take it out). A policy that refers to another must come before it. The model runs each strategy as a scenario, compared with the baseline (sc0), made for you.', 'IMPACTncd$update_scenario(health_check, statins)$run(1:2, "sc1")'],
   sh_eff: ['Effects', 'What a policy changes. Drag one onto the Effect station (or click it).', ''],
   sh_people: ['People', 'The attributes of the simulated people. Drag one onto Eligible for a rule, onto any number to make it differ between people, or onto "Only those with" of a referral.', ''],
   sh_rules: ['Rules', 'Extra rules: drag onto Eligible (never before, recall, younger ages), Taking part (at most k years, non-responders) or an exposure change (fade, floor and ceiling).', ''],
@@ -5926,19 +5940,20 @@ const TIPS = {
 Object.assign(TIPS, {
   propensity: ['The same people each year', 'How strongly the same people are reached (or take part) year after year: 0 draws afresh each year; towards 1, the same people every time (a lifelong tendency mixed in by a Gaussian copula).', 'reached(share = 0.3, propensity = 0.6)'],
   exact: ['An exact number of places', 'Exactly round(share x people) at this step each year instead of each person with probability share: a fixed number of places. The share must be one number.', 'reached(share = 0.2, exact = TRUE)'],
-  sh_unc: ['Uncertainty', 'Drag a distribution onto a number to make it uncertain: one value is drawn per iteration, the same for everybody and in every chunk, year and scenario of that iteration. With stochastic: no in the design, its central value.', 'draw_beta(20, 80, name = "uptake")'],
+  sh_unc: ['Uncertainty', 'Drag a distribution onto a number to make it uncertain: one value is drawn per iteration, the same for everybody, in every chunk and year of that iteration, in the baseline and in every strategy. With stochastic: no in the design, its central value.', 'draw_beta(20, 80, name = "uptake")'],
   d_beta: ['Beta', 'For a share (0-100%): shape 1 and shape 2, e.g. 20 and 80 for a mean of 20% (like 20 events in 100). Central value: the mean.', 'draw_beta(20, 80, name = "x")'],
   d_normal: ['Normal', 'Mean and standard deviation. Symmetric; unbounded, so a share or a cost can fall outside its range in some iterations (the run would stop): prefer a beta for a share. Central value: the mean.', 'draw_normal(-0.178, 0.02, name = "x")'],
   d_lognormal: ['Lognormal', 'For a quantity that keeps its sign (a ratio, a cost, the size of a fall): the median and the sd on the log scale (0.1 is about +-20% for 95% of draws). Central value: the median.', 'draw_lognormal(log(0.15), 0.1, name = "x")'],
   d_uniform: ['Uniform', 'Any value between min and max, equally likely. Central value: the midpoint.', 'draw_uniform(0.4, 0.8, name = "x")'],
-  dname: ['The parameter\'s name', 'Identifies its draw: the same name elsewhere is the same draw (a deliberate correlation); one name may not have two distributions in a scenario. Keep it when you rerun, so the draws are reproducible.', 'name = "glp1_effect"'],
+  dname: ['The parameter\'s name', 'Identifies its draw: the same name elsewhere is the same draw (a deliberate correlation); one name may not have two distributions in a strategy. Keep it when you rerun, so the draws are reproducible.', 'name = "glp1_effect"'],
+  theme: ['Theme', 'The page\'s colours: Clear (the default, with more contrast), High contrast (black on white), Ice (the page\'s original pale blue) or Night (dark). Kept in this browser.', ''],
   tipsw: ['Hover tips', 'On: rest the pointer on anything for a second for its explanation (or focus it from the keyboard). Off: nothing explains itself on hover, the browser\'s own labels included; a click on a ? still does. Kept in this browser.', ''],
   undo: ['Undo', 'Undo the last change (Ctrl+Z). A drag, or a stretch of typing, is one step.', ''],
   redo: ['Redo', 'Redo what was undone (Ctrl+Shift+Z or Ctrl+Y).', ''],
-  pathway: ['Pathway', 'The scenario as a map: each policy a node, each arrow a rule that makes one policy follow another. Drag from a policy\'s pink handle to another policy (or click the handle) and choose what the arrow means: the rule is written into the second policy\'s Eligible. Click an arrow\'s label to change or remove it. The scenario runs its policies in an order where every arrow points forward.', ''],
+  pathway: ['Pathway', 'The strategy as a map: each policy a node, each arrow a rule that makes one policy follow another. Drag from a policy\'s pink handle to another policy (or click the handle) and choose what the arrow means: the rule is written into the second policy\'s Eligible. Click an arrow\'s label to change or remove it. The strategy runs its policies in an order where every arrow points forward.', ''],
   phandle: ['Connect', 'Drag to another policy to make it follow this one (or click for a list): refer now, after finishing, some years after finishing, after some years in, after being in, or not while in.', ''],
-  pworder: ['Put in order', 'Reorders the scenario so that every arrow points forward: a policy is listed after every policy it follows (the model refuses a history or a referral read from a later policy).', ''],
-  mchecks: ['The model\'s own checks', 'Each scenario\'s code and the baseline\'s, run by the exercises\' practice model: R\'s parser and the policy layer\'s checks, whose messages are the model\'s word for word (tested against R). Registration only: no year is simulated.', ''],
+  pworder: ['Put in order', 'Reorders the strategy so that every arrow points forward: a policy is listed after every policy it follows (the model refuses a history or a referral read from a later policy).', ''],
+  mchecks: ['The model\'s own checks', 'Each strategy\'s code and the baseline\'s, run by the exercises\' practice model: R\'s parser and the policy layer\'s checks, whose messages are the model\'s word for word (tested against R). Registration only: no year is simulated.', ''],
 });
 const tipOf = (k) => {
   if (TIPS[k]) return TIPS[k];
@@ -5947,11 +5962,11 @@ const tipOf = (k) => {
     if (t.k === 'dgns') return { dgns: ['A recorded diagnosis', 'A diagnosis recorded by the start of the year (this year\'s is not simulated yet when the policy runs). On Eligible: any, all or none of the diagnoses you pick. On a number: one value with it, another without.', 'dgns("t2dm")'],
       prvl: ['A disease, recorded or not', 'The disease as the model holds it at the start of the year, whether or not it has been recorded (the latent state): for screening and case finding.', 'prvl("t2dm")'],
       new_dgns: ['Diagnosed last year', 'A diagnosis first recorded in the previous year: for policies that act on the newly diagnosed.', 'new_dgns("t2dm")'] }[t.src];
-    if (t.k === 'ref') return ['Referred by a policy', 'Referred to this policy this year by an earlier policy in the scenario (Eligible only).', 'referred_by("health_check")'];
-    if (t.k === 'hist') return b === 'on' ? ['In another policy now', 'Taking part this year in another policy listed EARLIER in the scenario; click "in" for "not in" (mutually exclusive policies: the earlier one has priority).', 'on("glp1") · !on("glp1")'] : ['Ever in another policy', 'Has ever taken part in another policy listed earlier (click for "never in"): B for people who have been in A.', 'ever_in("glp1")'];
+    if (t.k === 'ref') return ['Referred by a policy', 'Referred to this policy this year by an earlier policy in the strategy (Eligible only).', 'referred_by("health_check")'];
+    if (t.k === 'hist') return b === 'on' ? ['In another policy now', 'Taking part this year in another policy listed EARLIER in the strategy; click "in" for "not in" (mutually exclusive policies: the earlier one has priority).', 'on("glp1") · !on("glp1")'] : ['Ever in another policy', 'Has ever taken part in another policy listed earlier (click for "never in"): B for people who have been in A.', 'ever_in("glp1")'];
     if (t.k === 'histn') return b === 'years_on' ? ['Years in another policy', 'Years in another policy listed earlier (1 in the first year): escalation, e.g. a drug after two years of a programme.', 'years_on("lifestyle") >= 2'] : ['Years since stopping another policy', 'Years since the person stopped another policy listed earlier: 1 in the first year without it (stopping happens at the start of a year), so "exactly 1" passes people on as they finish; "at least 2" adds a delay.', 'years_since_stop("lifestyle") == 1'];
     if (t.k === 'text') return ['A condition as a formula', 'Any condition the blocks cannot say, written in R: the population\'s columns, the exposures by their plain name, year, birth_year, and the policy functions (dgns(), on(), person_u(), ...). Only the functions the model allows in a scenarios file: no other R code.', '~ age >= 40 & (dgns("htn") | sbp >= 160)'];
-    if (t.k === 'pu') return ['Lifelong responders', 'A share of people who respond: the same people for life and in every scenario (a lifelong random number per person). On Eligible: only they; on a number: one value for responders, another for the rest.', 'person_u() < 0.91'];
+    if (t.k === 'pu') return ['Lifelong responders', 'A share of people who respond: the same people for life, in the baseline and in every strategy (a lifelong random number per person). On Eligible: only they; on a number: one value for responders, another for the rest.', 'person_u() < 0.91'];
     if (t.k === 'grp') return [t.label, `${GRP[b].levels.length} groups: ${GRP[b].levels.join(', ')}. On Eligible: choose the groups. On a number: each group its own value.`, b === 'qimd' || b === 'dimd' ? `${b}: the ORIGINAL deprivation, as in every output; as.integer(${b}) is the group's number` : `${b} %in% c(...)`];
     if (b === 'year') return ['Calendar year', 'The year of the simulation (2030, not 30). On Eligible: from or until a year; on a number: one value before a year and another from it -- a phase-in or a scale-up.', 'year >= 2030'];
     const xr = XPS[b] && XPS[b].rr_on ? ` Acts on ${XPS[b].rr_on.split(', ').map((d) => (DIS[d] ? DIS[d].label : d)).join(', ')} through its relative risks.` : '';
@@ -6187,23 +6202,23 @@ const checks = () => {
     });
   });
   S.scenarios.forEach((s) => {
-    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(s.name) || s.name === 'sc0') bad(`Scenario \`${s.name}\`: use letters, digits and _ (and not sc0, the baseline).`);
+    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(s.name) || s.name === 'sc0') bad(`Strategy \`${s.name}\`: use letters, digits and _ (and not sc0, the baseline): the model runs it as the scenario of that name.`);
     const dr = S.policies.filter((q) => s.pols.includes(q.name)).flatMap(drawsOf);
     for (const n of [...new Set(dr.map((x) => x.name))]) { const t = [...new Set(dr.filter((x) => x.name === n).map((x) => x.text))];
       if (t.length > 1) bad(`${s.name}: the uncertain parameter "${n}" has two different distributions (${t[0]}; ${t[1]}): the same name is the same draw. Rename one.`); }
     s.pols.forEach((n, i) => { const q = S.policies.find((z) => z.name === n); if (!q) return;
       q.eligible.conds.filter((c) => c.t === 'hist' || c.t === 'histn').forEach((c) => { const j = s.pols.indexOf(c.pol), src = S.policies.find((z) => z.name === c.pol);
         if (c.pol === n) return;
-        if (j < 0) bad(`${s.name}: \`${n}\` reads the history of \`${c.pol}\`, which is not in the scenario.`);
+        if (j < 0) bad(`${s.name}: \`${n}\` reads the history of \`${c.pol}\`, which is not in the strategy.`);
         else if (j > i) bad(`${s.name}: \`${n}\` reads the history of \`${c.pol}\`, which runs after it: list \`${c.pol}\` before \`${n}\`.`);
         else if (src && src.reached.mode === 'everyone' && src.participated.mode === 'everyone') bad(`${s.name}: \`${n}\` reads the history of \`${c.pol}\`, a population-wide policy, which keeps none.`); }); });
     s.pols.forEach((n, i) => { const p = S.policies.find((q) => q.name === n); if (!p) return;
       p.effects.flatMap((e) => refTargets(e).map((to) => ({ to }))).forEach((e) => { const j = s.pols.indexOf(e.to);
-        if (j < 0) bad(`${s.name}: \`${n}\` refers to \`${e.to}\`, which is not in the scenario.`);
+        if (j < 0) bad(`${s.name}: \`${n}\` refers to \`${e.to}\`, which is not in the strategy.`);
         else if (j <= i) bad(`${s.name}: \`${n}\` refers to \`${e.to}\`, which runs before it: list \`${e.to}\` after \`${n}\`.`);
         else { const t = S.policies.find((q) => q.name === e.to); if (!t.eligible.conds.some((c) => c.t === 'ref' && c.from === n)) bad(`${s.name}: \`${n}\` refers to \`${e.to}\`, whose rule never reads "referred by ${n}": the referrals would reach nobody.`); } });
       p.eligible.conds.filter((c) => c.t === 'ref').forEach((c) => { const j = s.pols.indexOf(c.from), src = S.policies.find((q) => q.name === c.from);
-        if (j < 0) bad(`${s.name}: \`${n}\` reads referrals from \`${c.from}\`, which is not in the scenario.`);
+        if (j < 0) bad(`${s.name}: \`${n}\` reads referrals from \`${c.from}\`, which is not in the strategy.`);
         else if (j >= i) bad(`${s.name}: \`${n}\` reads referrals from \`${c.from}\`, which runs after it.`);
         else if (!refersTo(src, n)) bad(`${s.name}: \`${c.from}\` has no "refer to ${n}": nobody would be referred.`); }); });
   });
@@ -6462,12 +6477,12 @@ const personaRun = () => {
     else if (e.type === 'refer') L.push([`Refer to ${[].concat(e.to).join(' or ')}`, e.if_ ? show(val(e.if_), yes) : 'every participant', e.one_of ? 'one of them, in the shares given' : `${show(val(e.share), pct)} of those`]);
   });
   return `<table class="persona-out"><tr><th>Step</th><th>For this person</th><th></th></tr>${L.map((r2) => `<tr><td>${esc(r2[0])}</td><td>${r2[1]}</td><td class="note">${r2[2] ? esc(r2[2]) : ''}</td></tr>`).join('')}</table>
-    <p class="note">The policy <b>${esc(p0.name)}</b> in ${esc(PERS.year)}${sc && names.length > 1 ? `, registered with the other policies of scenario ${esc(sc.name)}` : ''}, by the practice model's evaluation of its rules (the model's own). Chances, not outcomes; a history (never before, recall) and referrals need a run.</p>`;
+    <p class="note">The policy <b>${esc(p0.name)}</b> in ${esc(PERS.year)}${sc && names.length > 1 ? `, registered with the other policies of strategy ${esc(sc.name)}` : ''}, by the practice model's evaluation of its rules (the model's own). Chances, not outcomes; a history (never before, recall) and referrals need a run.</p>`;
 };
 const paintPersona = () => { persOut = personaRun(); const o = $('persona-out'); if (o) o.innerHTML = persOut; };
 // ---- the tabbed layout (page_tabs.html; a trial, 2026-12-04) --------------------------------------------------------------------
 // The first tab explains the idea; one tab per stage of the open policy (its shelves show only what that stage takes); one for the
-// scenarios that combine policies; one for the file and the persona tester. The state, the editor, the checks and the file are the
+// strategies, which combine policies; one for the file and the persona tester. The state, the editor, the checks and the file are the
 // one-page layout's own: only where they are shown differs. The open tab is in the address (#eligible, ...), so a link can open one.
 const VIEWS = [
   { k: 'idea', slug: 'idea', label: 'The idea', sub: 'how it works' },
@@ -6475,7 +6490,7 @@ const VIEWS = [
   { k: 'reach', slug: 'reached', label: 'Reached', n: 2, q: 'Who is offered it, or reached by it, this year?' },
   { k: 'part', slug: 'taking-part', label: 'Taking part', n: 3, q: 'Who takes part, and for how long?' },
   { k: 'eff', slug: 'effect', label: 'Effect', n: 4, q: 'What changes for those taking part, and by how much?' },
-  { k: 'scen', slug: 'scenarios', label: 'Scenarios', sub: 'policies combined' },
+  { k: 'scen', slug: 'strategies', label: 'Strategies', sub: 'policies combined' },   // (until 2026-12-04 'Scenarios', #scenarios: still read)
   // the open policy in words, in the file and in R (Chris, 2026-12-04: the stage tabs' third column, moved to a tab of its own before the
   // file, so the stage tabs give their room to the blocks)
   { k: 'sum', slug: 'summary', label: 'Summary', sub: 'a policy in words, file, R' },
@@ -6506,7 +6521,7 @@ const ideaRoute = () => { const p = S.policies[sel], sum = p ? stageSum(p) : {};
 let EXLIST = null;                // the examples of the "Start from" list, with what each holds (made once: the examples do not change)
 const ideaExamples = () => { if (!EXLIST) EXLIST = [...$('ex').options].map((o) => { const d = EX[o.value]();
     return { k: o.value, label: o.textContent, pols: d.policies.map((q) => q.name), scen: d.scenarios.map((x) => x.name) }; });
-  return EXLIST.map((x) => `<button class="excard" data-loadex="${esc(x.k)}"><b>${esc(x.label)}</b><small>${x.pols.length} polic${x.pols.length === 1 ? 'y' : 'ies'}: ${esc(x.pols.join(', '))}</small><small>${x.scen.length ? `scenario${x.scen.length === 1 ? '' : 's'}: ${esc(x.scen.join(', '))}` : 'no scenario yet'}</small></button>`).join(''); };
+  return EXLIST.map((x) => `<button class="excard" data-loadex="${esc(x.k)}"><b>${esc(x.label)}</b><small>${x.pols.length} polic${x.pols.length === 1 ? 'y' : 'ies'}: ${esc(x.pols.join(', '))}</small><small>${x.scen.length ? `strateg${x.scen.length === 1 ? 'y' : 'ies'}: ${esc(x.scen.join(', '))}` : 'no strategy yet'}</small></button>`).join(''); };
 // the policy strip of the four stage tabs and the Summary, the stage itself (an introduction, then the one-page editor's station for it), the way on
 const pstrip = (p) => `<div class="pmeta">${headUI(p)}${notesUI(p)}</div>`;
 const stageCard = (p, k) => `<div class="intro"><p class="q">${esc(VIEW[k].q)}</p><p>${esc(TIPS['st_' + k][1])}</p></div>${stageUI(p, k, true)}`;
@@ -6524,12 +6539,12 @@ const tabsRender = () => {
   if (isStage(view)) $('editor').innerHTML = p ? stageCard(p, view) : NOPOL;
   if (view === 'sum') { $('sum-none').hidden = !!p; $('sum-body').hidden = !p;
     const inFile = p && CORE.usedPolicies(S).includes(p.name);
-    $('sum-unused').textContent = p && !inFile ? `${p.name} is in no scenario yet, so the file does not hold it: this is how it will read once it is in one (the Scenarios tab).` : ''; }
+    $('sum-unused').textContent = p && !inFile ? `${p.name} is in no strategy yet, so the file does not hold it: this is how it will read once it is in one (the Strategies tab).` : ''; }
   for (const el of document.querySelectorAll('[data-stepnav]')) el.innerHTML = stepNav(el.dataset.stepnav === 'stage' ? view : el.dataset.stepnav);
   if (view === 'file') { $('perspol').innerHTML = S.policies.map((q, i) => opt(String(i), q.name, i === sel)).join('');
     const used = CORE.usedPolicies(S), out = S.policies.filter((q) => !used.includes(q.name)).map((q) => q.name);
     $('yname').textContent = `scenarios: ./${fileStem()}.yaml`;
-    $('unused').textContent = out.length ? `Not in any scenario, so not in the file: ${out.join(', ')} (put ${out.length === 1 ? 'it' : 'them'} in a scenario on the Scenarios tab).` : ''; }
+    $('unused').textContent = out.length ? `Not in any strategy, so not in the file: ${out.join(', ')} (put ${out.length === 1 ? 'it' : 'them'} in a strategy on the Strategies tab).` : ''; }
 };
 const tabsSide = () => { const p = S.policies[sel];                       // what follows every change, a dragged number's included
   if (view === 'sum' && p) { $('pol-yaml').textContent = safeText(() => polYaml(p)); $('pol-code').textContent = safeText(() => polR(p)); }
@@ -6542,7 +6557,7 @@ const setView = (v, focus) => {
   const tb = $('tabbar'); if (tb.getBoundingClientRect().top < 0) tb.scrollIntoView({ block: 'start' });
   if (focus) $('t-' + view).focus();
 };
-const viewOfHash = () => { const h = decodeURIComponent(location.hash.slice(1)), v = VIEWS.find((x) => x.slug === h || x.k === h); return v ? v.k : null; };
+const viewOfHash = () => { const h0 = decodeURIComponent(location.hash.slice(1)), h = h0 === 'scenarios' ? 'strategies' : h0, v = VIEWS.find((x) => x.slug === h || x.k === h); return v ? v.k : null; };
 if (TABBED) {
   document.addEventListener('click', (ev) => { const t = ev.target.closest('button[data-view],[data-loadex],#newp'); if (!t) return;
     if (t.dataset.view) return setView(t.dataset.view);
@@ -6558,7 +6573,7 @@ if (TABBED) {
   view = viewOfHash() || 'idea';
 }
 // ---- render -------------------------------------------------------------------------------------------------------------------
-// the model's own checks: each scenario's code and the baseline's, run by the exercises' practice model (registration only)
+// the model's own checks: each strategy's code (its scenario) and the baseline's, run by the exercises' practice model (registration only)
 let mcT = null, mcOut = [];
 const modelChecks = () => {
   if (!globalThis.MockModel) return [{ bad: false, m: 'The model\'s checks are not part of this build of the page.' }];
@@ -6569,8 +6584,8 @@ const modelChecks = () => {
   const inSc = [...new Set(S.scenarios.flatMap((x) => x.pols))].filter((n) => S.policies.some((q) => q.name === n));
   for (const q of S.policies.filter((z) => !inSc.includes(z.name))) run(`policy ${q.name}`, polR(q));
   if (inSc.length) run('the baseline (sc0)', S.policies.filter((q) => inSc.includes(q.name)).map(polR).join('\n') + `\nIMPACTncd$update_scenario(${inSc.join(', ')}, baseline = TRUE)`);
-  for (const x of S.scenarios) if (x.pols.length) run(`scenario ${x.name}`, S.policies.filter((q) => x.pols.includes(q.name)).map(polR).join('\n') + `\nIMPACTncd$update_scenario(${x.pols.join(', ')}${combR(x)})`);
-  if (!out.some((x) => x.bad)) out.unshift({ bad: false, m: inSc.length ? 'The model accepts every scenario and the baseline.' : 'Put a policy in a scenario for the model to check it.' });
+  for (const x of S.scenarios) if (x.pols.length) run(`strategy ${x.name}`, S.policies.filter((q) => x.pols.includes(q.name)).map(polR).join('\n') + `\nIMPACTncd$update_scenario(${x.pols.join(', ')}${combR(x)})`);
+  if (!out.some((x) => x.bad)) out.unshift({ bad: false, m: inSc.length ? 'The model accepts every strategy and the baseline.' : 'Put a policy in a strategy for the model to check it.' });
   return out;
 };
 const paintChecks = () => { const ck = checks(), nb = ck.filter((c) => c.bad).length + mcOut.filter((c) => c.bad).length;
@@ -6595,12 +6610,12 @@ const render = () => {
   const f = document.activeElement && document.activeElement.id === 'find', pos = f ? $('find').selectionStart : 0;
   $('pal').innerHTML = palette(); if (f) { $('find').focus(); $('find').setSelectionRange(pos, pos); }
   $('dl-dis').innerHTML = C.diseases.filter((d) => d.readable).map((d) => `<option value="${esc(d.label)}">`).join('');
-  $('ptabs').innerHTML = S.policies.map((p, i) => `<button class="tab" role="tab" aria-selected="${i === sel}" data-tab="${i}" draggable="true" data-pdrag="${esc(p.name)}" title="Click to open; drag into a scenario">${esc(p.name)}</button>`).join('');
+  $('ptabs').innerHTML = S.policies.map((p, i) => `<button class="tab" role="tab" aria-selected="${i === sel}" data-tab="${i}" draggable="true" data-pdrag="${esc(p.name)}" title="Click to open; drag into a strategy">${esc(p.name)}</button>`).join('');
   if (TABBED) tabsRender(); else $('editor').innerHTML = editor();
   const all = S.policies.map((p) => p.name);
-  $('lib').innerHTML = all.map((n) => `<span class="pchip" draggable="true" data-pdrag="${esc(n)}" tabindex="0" title="Drag into a scenario"><span class="pn">${esc(n)}</span></span>`).join('');
+  $('lib').innerHTML = all.map((n) => `<span class="pchip" draggable="true" data-pdrag="${esc(n)}" tabindex="0" title="Drag into a strategy"><span class="pn">${esc(n)}</span></span>`).join('');
   $('cols').innerHTML = `<div class="col base"><strong>sc0 · baseline</strong><p class="note" style="margin:6px 0 0">every policy, at 0</p>${all.map((n) => `<div class="pchip"><span class="pn">${esc(n)}</span></div>`).join('')}</div>` +
-    S.scenarios.map((s, k) => `<div class="col"><div class="row" style="margin:0"><input value="${esc(s.name)}" data-scn="${k}" aria-label="scenario name" style="flex:1"><button class="x" data-delsc="${k}" aria-label="delete the scenario" title="Delete the scenario">×</button></div><div class="sdrop" data-zone="sc:${k}" data-zlabel="Scenario ${esc(s.name)}">${s.pols.map((n, i) => `<div class="pchip" data-chip="${k}.${i}" tabindex="0" aria-label="${esc(n)}, number ${i + 1} in scenario ${esc(s.name)}: Alt and the arrow keys move it, Delete removes it">${grip(`chip|${k}|${i}`)}<span class="pn">${esc(n)}</span>${rmb(`chip|${k}|${i}`, n)}</div>`).join('')}</div>${combUI(s, k)}</div>`).join('');
+    S.scenarios.map((s, k) => `<div class="col"><div class="row" style="margin:0"><input value="${esc(s.name)}" data-scn="${k}" aria-label="strategy name" style="flex:1"><button class="x" data-delsc="${k}" aria-label="delete the strategy" title="Delete the strategy">×</button></div><div class="sdrop" data-zone="sc:${k}" data-zlabel="Strategy ${esc(s.name)}">${s.pols.map((n, i) => `<div class="pchip" data-chip="${k}.${i}" tabindex="0" aria-label="${esc(n)}, number ${i + 1} in strategy ${esc(s.name)}: Alt and the arrow keys move it, Delete removes it">${grip(`chip|${k}|${i}`)}<span class="pn">${esc(n)}</span>${rmb(`chip|${k}|${i}`, n)}</div>`).join('')}</div>${combUI(s, k)}</div>`).join('');
   $('pathway').innerHTML = pathwayUI();
   side();
   record(false);
@@ -6630,7 +6645,7 @@ document.addEventListener('change', (ev) => { const d = ev.target.dataset || {};
 document.addEventListener('input', (ev) => { const d = ev.target.dataset || {};
   if (d.dname) { valp(d.dname).name = ev.target.value.trim(); side(); record(true); } });
 
-// ---- the pathway view (P1): each scenario as a map; the arrows are the policies' rules ------------------------------------------
+// ---- the pathway view (P1): each strategy as a map; the arrows are the policies' rules ------------------------------------------
 const LINKS = {
   refer: { label: 'refers now', menu: 'Refer now', why: 'the first refers its participants this year; the second reads "referred by" it' },
   finish: { label: 'after finishing', menu: 'After finishing', why: 'the second for people who stop the first, from the year they stop (years since stopping = 1)' },
@@ -6687,7 +6702,7 @@ const addLink = (kind, A, B, quiet) => { const a = polOf(A), b = polOf(B); if (!
 let pwSc = -1;
 const PW = { w: 170, h: 60, cx: 340, cy: 88, pad: 18 };
 const pathwayUI = () => {
-  if (!S.scenarios.length) return `<div class="pwhead"><h2>Pathway ${info('pathway')}</h2></div><p class="hint">Add a scenario to see its pathway.</p>`;
+  if (!S.scenarios.length) return `<div class="pwhead"><h2>Pathway ${info('pathway')}</h2></div><p class="hint">Add a strategy to see its pathway.</p>`;
   if (pwSc < 0 || pwSc >= S.scenarios.length) { pwSc = Math.max(0, S.scenarios.findIndex((x) => x.pols.length > 1)); }
   const sc = S.scenarios[pwSc], names = sc.pols.filter((n) => polOf(n)), links = linksOf(sc);
   const back = links.filter((l) => names.indexOf(l.from) > names.indexOf(l.to));
@@ -6705,16 +6720,16 @@ const pathwayUI = () => {
     return { path: `<path class="lnk k-${l.kind}${bk || !l.ok ? ' bad' : ''}" d="${d}" marker-end="url(#pwarr${bk || !l.ok ? 'bad' : ''})"/>`,
       label: `<button class="plink${bk || !l.ok ? ' bad' : ''}" style="left:${mx}px;top:${my}px" data-plink="${i}" title="${esc(LINKS[l.kind].why)}">${esc(l.text || LINKS[l.kind].label)}${bk ? ' (backwards)' : ''}</button>` }; });
   const sum = (q) => esc((q.eligible.conds.length ? q.eligible.conds.map(condW).join('; ') : 'everyone') .slice(0, 90));
-  return `<div class="pwhead"><h2>Pathway ${info('pathway')}</h2><div class="row" style="margin:0"><label for="pwsc">scenario</label><select id="pwsc" data-pwsc="1">${S.scenarios.map((x, i) => opt(i, x.name, i === pwSc)).join('')}</select>${back.length ? `<button data-pworder="1" data-tip="pworder">Put in order</button>` : ''}</div></div>
-    <p class="hint" style="margin:4px 0 0">${names.length < 2 ? 'Put two or more policies in this scenario to connect them.' : 'Drag from a policy\'s pink handle to another policy to make it follow (or click the handle); click an arrow\'s label to change or remove it.'}</p>
-    <div class="pwwrap"><div class="pwcanvas" id="pwcanvas" data-zone="sc:${pwSc}" data-zlabel="Scenario ${esc(sc.name)}" style="width:${W}px;height:${H}px">
+  return `<div class="pwhead"><h2>Pathway ${info('pathway')}</h2><div class="row" style="margin:0"><label for="pwsc">strategy</label><select id="pwsc" data-pwsc="1">${S.scenarios.map((x, i) => opt(i, x.name, i === pwSc)).join('')}</select>${back.length ? `<button data-pworder="1" data-tip="pworder">Put in order</button>` : ''}</div></div>
+    <p class="hint" style="margin:4px 0 0">${names.length < 2 ? 'Put two or more policies in this strategy to connect them.' : 'Drag from a policy\'s pink handle to another policy to make it follow (or click the handle); click an arrow\'s label to change or remove it.'}</p>
+    <div class="pwwrap"><div class="pwcanvas" id="pwcanvas" data-zone="sc:${pwSc}" data-zlabel="Strategy ${esc(sc.name)}" style="width:${W}px;height:${H}px">
       <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><marker id="pwarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--route)"/></marker><marker id="pwarrbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="var(--hot)"/></marker></defs>${arrows.map((x) => x.path || '').join('')}<line class="tmp" id="pwtmp" x1="0" y1="0" x2="0" y2="0" style="display:none"/></svg>
       ${names.map((n) => { const q = polOf(n), i = S.policies.indexOf(q); return `<div class="pnode${i === sel ? ' sel' : ''}" data-pnode="${esc(n)}" style="left:${pos[n].x}px;top:${pos[n].y}px" tabindex="0" title="Click to open ${esc(n)}"><b>${esc(n)}</b><small>${sum(q)}</small><span class="phandle" data-phandle="${esc(n)}" data-tip="phandle" role="button" tabindex="0" aria-label="connect ${esc(n)} to another policy"></span></div>`; }).join('')}
       ${arrows.map((x) => x.label || '').join('')}</div></div>`;
 };
 const linkMenu = (A, B, anchor) => popAt(anchor, `<p>${esc(B)} follows ${esc(A)}:</p>${Object.entries(LINKS).map(([k, v]) => `<button data-pwkind="${k}" data-pwa="${esc(A)}" data-pwb="${esc(B)}">${esc(v.menu)}<small>${esc(v.why)}</small></button>`).join('')}<button data-popclose="1">Cancel</button>`);
 const connectList = (h) => { const from = h.dataset.phandle, others = S.scenarios[pwSc].pols.filter((n) => n !== from && polOf(n));
-  if (!others.length) return toast('Put another policy in this scenario first');
+  if (!others.length) return toast('Put another policy in this strategy first');
   popAt(h, `<p>Make a policy follow ${esc(from)}:</p>${others.map((n) => `<button data-pwto="${esc(n)}" data-pwfrom="${esc(from)}">${esc(n)}</button>`).join('')}<button data-popclose="1">Cancel</button>`); };
 // the click that ends a drag is swallowed (capture phase), so the menu the drag opened stays open
 let pwJust = 0;
@@ -6906,8 +6921,18 @@ const applyTips = () => {
 document.addEventListener('click', (ev) => { if (!ev.target.closest('#tipsw')) return;
   tipsOn = !tipsOn; try { localStorage.setItem(TIPS_KEY, tipsOn ? 'on' : 'off'); } catch (e) { /* storage off: this visit only */ }
   hideTip(); applyTips(); toast(tipsOn ? 'Hover tips on: rest the pointer on anything for a second' : 'Hover tips off: click a ? to read one'); });
+// the colour theme (Chris, 2026-12-04: "a theme selector with another default because the current one lacks contrast"): html[data-theme]
+// picks a set of colours (designer.css, THEMES); the default, clear, has no attribute. Kept in this browser; the page's <head> applies the
+// saved one before it paints (no flash of the default), and this sets the menu to it.
+const THEME_KEY = 'policy-designer-theme', THEMES = ['clear', 'contrast', 'ice', 'night'];
+const themeSaved = () => { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } };
+const applyTheme = (t) => { t = THEMES.includes(t) ? t : 'clear';
+  if (t === 'clear') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  const m = $('theme'); if (m) m.value = t; };
+document.addEventListener('change', (ev) => { if (ev.target.id !== 'theme') return;
+  try { localStorage.setItem(THEME_KEY, ev.target.value); } catch (e) { /* storage off: this visit only */ } applyTheme(ev.target.value); });
 const menuFor = (d, anchor) => {
-  // each place once (a scenario is a column of the board AND its pathway map: the same zone), and only the places on screen (the tabbed
+  // each place once (a strategy is a column of the board AND its pathway map: the same zone), and only the places on screen (the tabbed
   // page hides its other tabs)
   const zones = [...document.querySelectorAll('[data-zone]')].filter((z, i, all) => z.dataset.zone !== 'bin' && !z.closest('[hidden]') && accepts(d, z.dataset.zone)
     && all.findIndex((y) => y.dataset.zone === z.dataset.zone && !y.closest('[hidden]')) === i);
@@ -6920,7 +6945,7 @@ let menuZones = [], menuDesc = null;
 
 // ---- clicks, keys and edits --------------------------------------------------------------------------------------------------
 document.addEventListener('click', (ev) => {
-  const pd = ev.target.closest('#lib [data-pdrag]'); if (pd) return menuFor({ t: 'pol', key: pd.dataset.pdrag }, pd);   // a policy: into which scenario?
+  const pd = ev.target.closest('#lib [data-pdrag]'); if (pd) return menuFor({ t: 'pol', key: pd.dataset.pdrag }, pd);   // a policy: into which strategy?
   const t = ev.target.closest('button,[data-tile],.i'); if (!t) { if (!ev.target.closest('#pop')) popClose(); return; }
   const d = t.dataset;
   if (t.classList.contains('i')) { showTip(t); return; }
@@ -6946,7 +6971,7 @@ document.addEventListener('keydown', (ev) => {
   const t = ev.target;
   if (ev.key === 'Escape') { popClose(); hideTip(); return; }
   if ((ev.key === 'Enter' || ev.key === ' ') && t.dataset && (t.dataset.tile || (t.dataset.pdrag && t.closest('#lib')))) { ev.preventDefault(); t.click(); return; }
-  // the keyboard's drag (Phase 4, 2026-12-03): Alt + an arrow moves a scenario's policy or an effect earlier / later; Delete removes the policy
+  // the keyboard's drag (Phase 4, 2026-12-03): Alt + an arrow moves a strategy's policy or an effect earlier / later; Delete removes the policy
   const dir = ev.altKey ? (['ArrowUp', 'ArrowLeft'].includes(ev.key) ? -1 : ['ArrowDown', 'ArrowRight'].includes(ev.key) ? 1 : 0) : 0;
   if (t.dataset && t.dataset.chip) { const [k, i] = t.dataset.chip.split('.').map(Number), s = S.scenarios[k];
     if (dir && i + dir >= 0 && i + dir < s.pols.length) { ev.preventDefault(); [s.pols[i], s.pols[i + dir]] = [s.pols[i + dir], s.pols[i]]; render(); record();
@@ -7076,7 +7101,7 @@ const problemsOf = (o) => {
   const P = [], bad = (w, m) => P.push(`${w}: ${m}`);
   if (!o || o.format !== FORMAT) return ['not a design written by the policy designer'];
   if (o.version !== FVER) return [`a design of format version ${o.version}; this page reads version ${FVER}`];
-  if (!Array.isArray(o.policies) || !Array.isArray(o.scenarios)) return ['no list of policies or scenarios'];
+  if (!Array.isArray(o.policies) || !Array.isArray(o.scenarios)) return ['no list of policies or strategies'];
   const cond = (w, c) => { if (!c || typeof c !== 'object') return bad(w, 'a condition is missing');
     if (c.t === 'num') { if (!NUMS[c.v]) bad(w, `unknown number "${c.v}"`); if (!['>=', '>', '<=', '<', 'between'].includes(c.op)) bad(w, `unknown comparison "${c.op}"`); }
     else if (c.t === 'fct') { if (!GRP[c.v]) bad(w, `unknown group "${c.v}"`); else (c.levels || []).forEach((l) => { if (!GRP[c.v].levels.includes(l)) bad(w, `"${l}" is not a level of ${c.v}`); }); }
@@ -7112,8 +7137,8 @@ const problemsOf = (o) => {
         else e.targets.forEach((x, k) => { if (!x || typeof x.to !== 'string') bad(`${we}, policy ${k + 1}`, 'no name'); else spec(`${we}, share of ${x.to}`, x.share); }); }
       else if (['quit', 'prevent_init', 'prevent_relapse'].includes(e.t)) spec(we, e.share);
       else bad(we, `unknown effect "${e.t}"`); }); });
-  o.scenarios.forEach((sc, k) => { if (!sc || typeof sc.name !== 'string' || !Array.isArray(sc.pols)) bad(`scenario ${k + 1}`, 'no name or no list of policies');
-    else for (const [x, c] of Object.entries(sc.combine || {})) { if (!XPS[x]) bad(`scenario ${sc.name}`, `combine: unknown exposure "${x}"`); else if (!c || !['compound', 'largest', 'first', 'diminishing'].includes(c.rule) || (c.rule === 'diminishing' && !(c.k >= 0 && c.k <= 1))) bad(`scenario ${sc.name}`, `combine: a bad rule for ${x}`); } });
+  o.scenarios.forEach((sc, k) => { if (!sc || typeof sc.name !== 'string' || !Array.isArray(sc.pols)) bad(`strategy ${k + 1}`, 'no name or no list of policies');
+    else for (const [x, c] of Object.entries(sc.combine || {})) { if (!XPS[x]) bad(`strategy ${sc.name}`, `combine: unknown exposure "${x}"`); else if (!c || !['compound', 'largest', 'first', 'diminishing'].includes(c.rule) || (c.rule === 'diminishing' && !(c.k >= 0 && c.k <= 1))) bad(`strategy ${sc.name}`, `combine: a bad rule for ${x}`); } });
   return P;
 };
 // an imported policy with every field this page needs (a file of version 3 had neg instead of how, and no notes)
@@ -7124,9 +7149,10 @@ const normalised = (p) => { const d = pol({}), q = Object.assign({}, d, p);
   q.notes = typeof q.notes === 'string' ? q.notes : ''; q.effects = (q.effects || []).map((e) => { if (e.cond) fixCond(e.cond); for (const k of ['val', 'f', 'share']) if (e[k]) fixSpec(e[k]); if (e.t === 'oneof') e.targets.forEach((x) => fixSpec(x.share)); return e; });
   q.eligible.conds.forEach(fixCond); for (const k of ['share', 'cost']) fixSpec(q.reached[k]); for (const k of ['share', 'stop', 'cost_start', 'cost_year']) fixSpec(q.participated[k]);
   return q; };
+// the design an R script downloaded here carries in its last line (MARK); no .json file (Chris, 2026-12-04: none was ever exported, and
+// the export is gone, so the import went too)
 const readDesign = (text) => { const i = text.lastIndexOf(MARK);
-  if (i >= 0) return JSON.parse(text.slice(i + MARK.length).split(/\r?\n/)[0]);
-  try { return JSON.parse(text); } catch (e) { return null; } };
+  return i >= 0 ? JSON.parse(text.slice(i + MARK.length).split(/\r?\n/)[0]) : null; };
 let pending = null;
 const isScenariosFile = (text) => /^\s*format:\s*["']?impactncd-scenarios/m.test(text);
 const importText = (text, anchor) => {
@@ -7137,17 +7163,17 @@ const importText = (text, anchor) => {
     const P = problemsOf(o);
     if (P.length) return popAt(anchor, `<p>Not opened: ${P.length} problem${P.length > 1 ? 's' : ''} (nothing was changed).</p><ul class="note" style="margin:0 0 6px;padding-left:18px">${P.slice(0, 12).map((m) => `<li>${esc(m)}</li>`).join('')}</ul><button data-popclose="1">Close</button>`);
     pending = { notes: o.notes, policies: o.policies, scenarios: o.scenarios.map((x) => ({ name: x.name, pols: x.pols.slice(), combine: x.combine || {} })) };
-    return popAt(anchor, `<p>A scenarios file of ${pending.policies.length} polic${pending.policies.length === 1 ? 'y' : 'ies'} and ${pending.scenarios.length} scenario${pending.scenarios.length === 1 ? '' : 's'}.</p>
-    <button data-import="replace">Replace the current design<small>the open policies and scenarios are closed</small></button>
+    return popAt(anchor, `<p>A scenarios file of ${pending.policies.length} polic${pending.policies.length === 1 ? 'y' : 'ies'} and ${pending.scenarios.length} strateg${pending.scenarios.length === 1 ? 'y' : 'ies'}.</p>
+    <button data-import="replace">Replace the current design<small>the open policies and strategies are closed</small></button>
     <button data-import="add">Add it to the current design<small>a name already used gets a suffix, and the references follow it</small></button><button data-popclose="1">Cancel</button>`);
   }
   let o = null; try { o = readDesign(text); } catch (e) { o = null; }
-  if (!o) return popAt(anchor, '<p>This file holds no design. Only a design exported here, or an R script downloaded here, can be read back: a hand-written script cannot.</p><button data-popclose="1">Close</button>');
+  if (!o) return popAt(anchor, '<p>This file holds no design. A scenarios file (.yaml) or an R script downloaded here can be read back: a hand-written script cannot.</p><button data-popclose="1">Close</button>');
   const P = problemsOf(o);
   if (P.length) return popAt(anchor, `<p>Not imported: ${P.length} problem${P.length > 1 ? 's' : ''} (nothing was changed).</p><ul class="note" style="margin:0 0 6px;padding-left:18px">${P.slice(0, 12).map((m) => `<li>${esc(m)}</li>`).join('')}${P.length > 12 ? `<li>and ${P.length - 12} more</li>` : ''}</ul><button data-popclose="1">Close</button>`);
   pending = { notes: o.notes || '', policies: o.policies.map(normalised), scenarios: o.scenarios.map((x) => ({ name: x.name, pols: x.pols.slice(), combine: x.combine && typeof x.combine === 'object' ? x.combine : {} })), catalogue: o.catalogue };
-  popAt(anchor, `<p>A design of ${pending.policies.length} polic${pending.policies.length === 1 ? 'y' : 'ies'} and ${pending.scenarios.length} scenario${pending.scenarios.length === 1 ? '' : 's'}${o.catalogue && o.catalogue !== C.made ? ` (its lists of ${esc(o.catalogue)}, checked against these of ${esc(C.made)})` : ''}.</p>
-    <button data-import="replace">Replace the current design<small>the open policies and scenarios are closed</small></button>
+  popAt(anchor, `<p>A design of ${pending.policies.length} polic${pending.policies.length === 1 ? 'y' : 'ies'} and ${pending.scenarios.length} strateg${pending.scenarios.length === 1 ? 'y' : 'ies'}${o.catalogue && o.catalogue !== C.made ? ` (its lists of ${esc(o.catalogue)}, checked against these of ${esc(C.made)})` : ''}.</p>
+    <button data-import="replace">Replace the current design<small>the open policies and strategies are closed</small></button>
     <button data-import="add">Add it to the current design<small>a name already used gets a suffix, and the references follow it</small></button><button data-popclose="1">Cancel</button>`);
 };
 const applyImport = (how) => { const d = pending; pending = null; if (!d) return;
@@ -7161,11 +7187,11 @@ const applyImport = (how) => { const d = pending; pending = null; if (!d) return
 const readFile = (f, anchor) => { const r = new FileReader(); r.onload = () => importText(String(r.result), anchor); r.readAsText(f); };
 document.addEventListener('click', (ev) => { const t = ev.target.closest('#filemenu,[data-file],[data-import]'); if (!t) return;
   if (t.id === 'filemenu') { askDL(); const canSave = !inViewer() || !!DL; return popAt(t, `${canSave ? `<button data-file="yaml">Download the scenarios file<small>a .yaml file the model reads: name it in a copy of the design (its scenarios: line) and run() runs it, in R or Docker${inViewer() ? '. Saved as .yaml.txt here: rename it to .yaml' : ''}</small></button>
-    <button data-file="json">Export the design<small>a .json file: open it here later to rework the design</small></button>
     <button data-file="r">Download the R script<small>the code, with the design in its last line, so it can be opened here too${inViewer() ? '. Saved as .R.txt (this viewer saves no .R files): rename it to .R to run it; the page reads either' : ''}</small></button>` : '<p class="note" data-nosave="1">Saving files is not available in this view: open the page in a browser to export or download.</p>'}
-    <button data-file="open">Open a file…<small>a scenarios file (.yaml), a design exported here or a script downloaded here; or drop the file onto the page</small></button><button data-popclose="1">Cancel</button>`); }
+    <button data-file="open">Open a file…<small>a scenarios file (.yaml) or an R script downloaded here; or drop the file onto the page</small></button><button data-popclose="1">Cancel</button>`); }
   if (t.dataset.file === 'yaml') { popClose(); return download(yName(), yamlText(), 'Scenarios file downloaded'); }
-  if (t.dataset.file === 'json') { popClose(); return download(`${fileStem()}.policy_design.json`, JSON.stringify(designOf(), null, 1), 'Design exported'); }
+  // (no .json export or import since 2026-12-04, Chris: the scenarios file holds what the model reads, and the R script's last line the
+  // whole design, unfinished work included)
   if (t.dataset.file === 'r') { popClose(); return download(rName(), scriptWithDesign(), 'R script downloaded'); }
   if (t.dataset.file === 'open') { popClose(); $('fileinp').value = ''; return $('fileinp').click(); }
   if (t.dataset.import) { popClose(); return applyImport(t.dataset.import); } });
@@ -7181,6 +7207,7 @@ try { const s = JSON.parse(localStorage.getItem(KEY) || 'null');
 $('persona-in').innerHTML = personaUI();             // the person's inputs, once (typing in them repaints only the answer)
 if (start) load(start); else render();
 applyTips();                                         // the Hover tips switch as this browser last left it
+applyTheme(themeSaved());                            // the Theme menu shows the theme the page's <head> applied
 }
 </script>
 </body>
