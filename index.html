@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-12-04 13:42 from the sources at 209386d (plus uncommitted changes, if any); edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-12-04 14:01 from the sources at d13d6dd (plus uncommitted changes, if any); edit the sources, not this file -->
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>IMPACTncd Training Exercises</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -9494,7 +9494,7 @@ globalThis.EXERCISES.push(
 </script>
 <script>
 /* src/bank_deck5.js */
-// docs/user_docs/slides/exercises/src/bank_deck5.js -- the exercises for deck 5 (scenarios as policies: policy(), the four stages
+// docs/user_docs/slides/exercises/src/bank_deck5.js -- the exercises for deck 5 (policies and strategies: policy(), the four stages
 // eligible -> reached -> participated -> effect, and the cascade table). Kept apart from the banks of decks 1-4.
 // Format: README.md, "Writing an exercise". Graded by tests/run_tests.js (bank): choice, multi, number and bug (the six code exercises of deck 5
 // are in bank_deck5b.js: policy() answers run in the practice model, src/mockpolicy.js).
@@ -9527,7 +9527,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
         'The four steps, in order: who could be reached, who is reached this year, who takes part (and for how long), what changes.',
         'A letter is sent: that is being reached. Attending, and for how long, is taking part.',
       ],
-      explain: 'A policy is a scenario written in four steps: <code>eligible()</code> (who could be reached), <code>reached()</code> (who is offered it, or reached by it, this year), <code>participated()</code> (who takes part, and for how long) and the effect (<code>change_exposure()</code>, <code>quit_smoking()</code>, <code>scale_disease()</code>, ...). You state each step; the model writes the scenario function, keeps every person\'s state from year to year and counts what each step did in the cascade table.',
+      explain: 'A policy is an intervention written in four steps: <code>eligible()</code> (who could be reached), <code>reached()</code> (who is offered it, or reached by it, this year), <code>participated()</code> (who takes part, and for how long) and the effect (<code>change_exposure()</code>, <code>quit_smoking()</code>, <code>scale_disease()</code>, ...). You state each step; the model writes the scenario function, keeps every person\'s state from year to year and counts what each step did in the cascade table.',
     },
 
     // ---------------------------------------------------------------------------------------------------------------------
@@ -9773,7 +9773,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
         { text: '<code>weight_mgmt, statins, health_check</code>', correct: false, why: 'Both referrals would go to policies listed before the one that refers.' },
       ],
       hints: ['Referring goes to a LATER policy. Reading another policy\'s history needs an EARLIER one.'],
-      explain: 'A referral lasts the year it is made, and the policy referred to must come later in the list. A rule that reads another policy\'s history (<code>on()</code>, <code>ever_in()</code>, <code>years_on()</code>, <code>years_since_stop()</code> with that policy\'s name) needs it listed earlier; a later one is refused. A policy of the same name twice, or a referral to a policy not in the scenario, is refused too.',
+      explain: 'A referral lasts the year it is made, and the policy referred to must come later in the list. A rule that reads another policy\'s history (<code>on()</code>, <code>ever_in()</code>, <code>years_on()</code>, <code>years_since_stop()</code> with that policy\'s name) needs it listed earlier; a later one is refused. A policy of the same name twice, or a referral to a policy not in the strategy (the policies registered together), is refused too.',
     },
     {
       id: 'd5-referral-lapses', deck: 5, topic: 'Chains of policies', level: 2,
@@ -10071,7 +10071,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
       ].join('\n'),
       bad: [1, 5],
       why: {
-        1: 'For a scenario of policies the baseline is registered with <code>update_scenario(glp1, baseline = TRUE)</code>, which gives <code>sc0</code> the policy\'s own columns, at 0. <code>clear_scenario()</code> gives it none: no error, but the summaries leave out a column one of the scenarios lacks, so the policy\'s own counts and costs can go missing.',
+        1: 'For a strategy of policies the baseline is registered with <code>update_scenario(glp1, baseline = TRUE)</code>, which gives <code>sc0</code> the policy\'s own columns, at 0. <code>clear_scenario()</code> gives it none: no error, but the summaries leave out a column one of the scenarios lacks, so the policy\'s own counts and costs can go missing.',
         2: 'The baseline runs first, and is called <code>sc0</code>.',
         3: 'The policy is registered as the scenario function (without <code>baseline = TRUE</code>, which is for the baseline only).',
         4: 'The policy is run under a name of its own.',
@@ -10107,7 +10107,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
 </script>
 <script>
 /* src/bank_deck5b.js */
-// docs/user_docs/slides/exercises/src/bank_deck5b.js -- the CODE exercises of deck 5 (05_policies.qmd: scenarios as policies).
+// docs/user_docs/slides/exercises/src/bank_deck5b.js -- the CODE exercises of deck 5 (05_policies.qmd: policies and strategies).
 // The trainee writes a policy(); the practice model runs it (src/mockpolicy.js, checked against the package's year step by
 // tests/run_tests.js policy) and compares it with the model answer, person by person. Format: README.md, "Writing an
 // exercise". Graded by tests/run_tests.js (bank). Sources: docs/user_docs/policies.md, the help pages (?policy, ?eligible,
@@ -10393,7 +10393,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
     3: { name: 'Deck 3 · Scenarios and helpers', short: 'Scenarios and helpers', what: 'The scenario function, choosing people, changing risk factors and probabilities, remembering across years, the guards.' },
     4: { name: 'Deck 4 · The outputs', short: 'The outputs', what: 'The output folder, the lifecourse (packed conditions, two weights, short years), the summaries, the tables, contrasts per iteration, your own columns.' },
     // deck 5 (2026-12-02): kept SEPARATE from decks 1-4 (Chris): its own section and #deck-5 address
-    5: { name: 'Deck 5 · Scenarios as policies', short: 'Policies', what: 'A scenario in four steps (eligible, reached, participated, effect), differences between people, population-wide policies, chains, the cascade table.' },
+    5: { name: 'Deck 5 · Policies and strategies', short: 'Policies', what: 'A policy in four steps (eligible, reached, participated, effect), policies run together as a strategy, differences between people, population-wide policies, chains, the cascade table.' },
   };
   const TYPE_LABEL = { choice: 'question', multi: 'all that apply', number: 'a number', order: 'put in order', bug: 'find the bug', code: 'write R', yaml: 'edit YAML' };
 
