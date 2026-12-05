@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-12-04 14:01 from the sources at d13d6dd (plus uncommitted changes, if any); edit the sources, not this file -->
+<!-- built by docs/user_docs/slides/exercises/build_exercises.R on 2026-12-05 11:34 from the sources at 4c9f989 (plus uncommitted changes, if any); edit the sources, not this file -->
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>IMPACTncd Exercises Answer Key</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1850,7 +1850,7 @@ globalThis.EXERCISES.push(
     type: 'multi',
     prompt: 'Which of these calls does the model STOP (inside a scenario function, from 2025, with <code>rows</code> as usual)?',
     options: [
-      { text: '<code>xps_set(sp, rows, "smok_status", 1L)</code>', correct: true, why: 'Smoking is a state carried from year to year: the helper says "part of the smoking state machine; change it with smok_quit()".' },
+      { text: '<code>xps_set(sp, rows, "smok_status", 1L)</code>', correct: true, why: 'Smoking is a state carried from year to year: the helper says "part of the smoking state machine; change it with the smoking helpers".' },
       { text: '<code>xps_set(sp, rows, "education", 1L)</code>', correct: true, why: 'Education cannot be set by a scenario: <code>xps_set(): `education` is read-only.</code>' },
       { text: '<code>xps_set(sp, rows, "BMI", 25)</code>', correct: true, why: 'Exposure names are case-sensitive: <code>xps_set(): no exposure column `BMI`.</code>' },
       { text: '<code>xps_set(sp, rows, "height", 170)</code>', correct: true, why: 'Height is a lifelong trait that no helper writes: the guard G2 stops the run (<code>protected column(s) written: height_curr_xps</code>).' },
@@ -2062,14 +2062,70 @@ globalThis.EXERCISES.push(
       fail: [
         { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  quitters <- smokers[runif(length(smokers)) < 0.5]\n  if (length(quitters)) smok_quit(sp, quitters)\n}', expect: ['random-base', 'diff'] },
         { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  if (length(smokers)) smok_quit(sp, sample(smokers, ceiling(length(smokers) / 2)))\n}', expect: ['random-base', 'diff'] },
-        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  quitters <- smokers[scenario_runif(sp, smokers, stream = 1L) < 0.5]\n  sp$pop[quitters, smok_status_curr_xps := 3L]\n}', expect: ['dt-writes', 'run:G7 -- smoking state edited directly: smok_status_curr_xps -- use smok_quit()'] },
-        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  quitters <- smokers[scenario_runif(sp, smokers, stream = 1L) < 0.5]\n  if (length(quitters)) xps_set(sp, quitters, "smok_status", 3L)\n}', expect: ['helper-names', 'run:`smok_status` is part of the smoking state machine; change it with smok_quit()'] },
+        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  quitters <- smokers[scenario_runif(sp, smokers, stream = 1L) < 0.5]\n  sp$pop[quitters, smok_status_curr_xps := 3L]\n}', expect: ['dt-writes', 'run:G7 -- smoking state edited directly: smok_status_curr_xps -- use the smoking helpers'] },
+        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  quitters <- smokers[scenario_runif(sp, smokers, stream = 1L) < 0.5]\n  if (length(quitters)) xps_set(sp, quitters, "smok_status", 3L)\n}', expect: ['helper-names', 'run:`smok_status` is part of the smoking state machine; change it with the smoking helpers'] },
         { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  if (length(smokers)) smok_quit(sp, smokers)\n}', expect: ['diff'] },
         { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  quitters <- smokers[scenario_runif(sp, smokers, stream = 1L) > 0.5]\n  if (length(quitters)) smok_quit(sp, quitters)\n}', expect: ['diff'] },
         { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  quitters <- smokers[scenario_runif(sp, smokers, stream = sp$mc_aggr) < 0.5]\n  if (length(quitters)) smok_quit(sp, quitters)\n}', expect: ['stream-mc', 'requirement'] },
         { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  smokers <- rows[p$smok_status_curr_xps[rows] == 4L]\n  quitters <- smokers[scenario_runif(sp, smokers, stream = 1L) < 0.5]\n  if (length(quitters) smok_quit(sp, quitters)\n}', expect: ['syntax'] },
       ],
     },
+  },
+  {
+    id: 'd3-smok-worse', deck: 3, topic: 'Changing risk factors', level: 2,
+    source: '03_scenarios_and_helpers.qmd: "Four more smoking transitions"; scenario_helpers.md 4.3',
+    title: 'Smoking gets worse: starting and relapsing',
+    type: 'code', mode: 'body',
+    prompt: 'An ILLUSTRATIVE scenario in which tobacco control weakens. Each year from 2026, the never-smokers aged under 30 start smoking, at 10 cigarettes a day, and the ex-smokers aged under 45 smoke again. Write the body of the scenario function with <code>smok_initiate()</code> and <code>smok_relapse()</code>.',
+    starter: '# from 2026: never-smokers under 30 start (10 a day); ex-smokers under 45 smoke again\n',
+    solution: 'if (yr >= 26L) {\n  p <- sp$pop\n  young_never <- rows[p$smok_status_curr_xps[rows] == 1L & p$age[rows] < 30L]\n  if (length(young_never)) smok_initiate(sp, young_never, cig = 10L)\n  young_ex <- rows[p$smok_status_curr_xps[rows] %in% 2:3 & p$age[rows] < 45L]\n  if (length(young_ex)) smok_relapse(sp, young_ex)\n}',
+    hints: ['Never-smokers have <code>smok_status_curr_xps == 1L</code>; ex-smokers 2 (ex-occasional) or 3.', '<code>smok_initiate(sp, rows, cig)</code> needs the cigarettes per day: whole numbers of at least 1.', 'Each helper acts only on the people its transition applies to, so passing everyone of the right age works too.'],
+    explain: 'Smoking is a state the model carries from year to year, so it changes only through its helpers. <code>smok_initiate()</code> makes never-smokers start, at the cigarettes per day you give (a scenario function draws no random numbers of its own), with 1 year smoked; <code>smok_relapse()</code> makes ex-smokers whose last year was ex-smoking too smoke again. Each applies one of the smoking model\'s own transitions to THIS year only; from next year the model carries the new smokers on. In the practice model the woman born in 1998 (28 in 2026) starts in 2026 and the man born in 1990, an ex-smoker since 2015, relapses in 2026; both smoke in every later year, so the helpers find nobody new.',
+    tests: {
+      pass: ['if (yr >= 26L) {\n  p <- sp$pop\n  smok_initiate(sp, rows[p$age[rows] < 30L], 10L)\n  smok_relapse(sp, rows[p$age[rows] < 45L])\n}'],
+      fail: [
+        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  young_never <- rows[p$smok_status_curr_xps[rows] == 1L & p$age[rows] < 30L]\n  if (length(young_never)) smok_initiate(sp, young_never, cig = 10.5)\n  young_ex <- rows[p$smok_status_curr_xps[rows] %in% 2:3 & p$age[rows] < 45L]\n  if (length(young_ex)) smok_relapse(sp, young_ex)\n}', expect: ['run:smok_initiate(): `cig` must be whole numbers >= 1 (a current smoker smokes).'] },
+        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  young_never <- rows[p$smok_status_curr_xps[rows] == 1L & p$age[rows] < 30L]\n  if (length(young_never)) xps_set(sp, young_never, "smok_status", 4L)\n  young_ex <- rows[p$smok_status_curr_xps[rows] %in% 2:3 & p$age[rows] < 45L]\n  if (length(young_ex)) smok_relapse(sp, young_ex)\n}', expect: ['helper-names', 'run:xps_set(): `smok_status` is part of the smoking state machine'] },
+        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  young_never <- rows[p$smok_status_curr_xps[rows] == 1L & p$age[rows] < 30L]\n  sp$pop[young_never, smok_status_curr_xps := 4L]\n  young_ex <- rows[p$smok_status_curr_xps[rows] %in% 2:3 & p$age[rows] < 45L]\n  if (length(young_ex)) smok_relapse(sp, young_ex)\n}', expect: ['dt-writes', 'run:G7 -- smoking state edited directly: smok_status_curr_xps'] },
+        { code: 'if (yr >= 2026L) {\n  p <- sp$pop\n  young_never <- rows[p$smok_status_curr_xps[rows] == 1L & p$age[rows] < 30L]\n  if (length(young_never)) smok_initiate(sp, young_never, cig = 10L)\n  young_ex <- rows[p$smok_status_curr_xps[rows] %in% 2:3 & p$age[rows] < 45L]\n  if (length(young_ex)) smok_relapse(sp, young_ex)\n}', expect: ['yr-long', 'diff'] },
+        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  young_never <- rows[p$smok_status_curr_xps[rows] == 1L & p$age[rows] < 25L]\n  if (length(young_never)) smok_initiate(sp, young_never, cig = 10L)\n  young_ex <- rows[p$smok_status_curr_xps[rows] %in% 2:3 & p$age[rows] < 45L]\n  if (length(young_ex)) smok_relapse(sp, young_ex)\n}', expect: ['diff'] },
+        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  young_never <- rows[p$smok_status_curr_xps[rows] == 1L & p$age[rows] < 30L]\n  if (length(young_never)) smok_initiate(sp, young_never, cig = 10L)\n}', expect: ['diff'] },
+        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  young_ex <- rows[p$smok_status_curr_xps[rows] %in% 2:3 & p$age[rows] < 45L]\n  if (length(young_ex)) smok_quit(sp, young_ex)\n}', expect: ['diff'] },
+        { code: 'if (yr >= 26L) {\n  p <- sp$pop\n  young_never <- rows[p$smok_status_curr_xps[rows] == 1L & p$age[rows] < 30L]\n  if (length(young_never)) smok_initiate(sp, young_never, cig = 10L\n}', expect: ['syntax'] },
+      ],
+    },
+  },
+  {
+    id: 'd3-relapse-help', deck: 3, topic: 'Changing risk factors', level: 2,
+    source: '03_scenarios_and_helpers.qmd: "Four more smoking transitions", "smok_quit() and smok_cig_set(): smoking is carried"; scenario_helpers.md 3.2, 4.3',
+    title: 'Keeping recent quitters off cigarettes',
+    type: 'choice',
+    prompt: 'A support programme keeps people who quit smoking in the last two years from relapsing, every year from 2026. The body of the scenario function is<br><code>if (yr &gt;= 26L) {<br>&nbsp;&nbsp;q &lt;- prev_state(sp, rows, "smok_quit_yrs_curr_xps")<br>&nbsp;&nbsp;recent &lt;- rows[which(q &gt;= 1L &amp; q &lt;= 2L)]<br>&nbsp;&nbsp;if (length(recent)) ________<br>}</code><br>Which call fills the blank?',
+    options: [
+      { text: '<code>smok_prevent_relapse(sp, recent)</code>', correct: true, why: 'It acts on this year\'s RELAPSERS among them (ex-smokers last year who smoke this year) and gives them back the state they had: ex-smokers, their years since quitting carrying on (2 or 3). The others are left alone.' },
+      { text: '<code>smok_quit(sp, recent)</code>', correct: false, why: 'It makes this year\'s relapsers quit AGAIN: their years since quitting start again at 1, as if they had relapsed and quit, and an ex-occasional smoker becomes an ex-smoker. <code>smok_prevent_relapse()</code> keeps them the ex-smokers they were.' },
+      { text: '<code>smok_relapse(sp, recent)</code>', correct: false, why: 'The opposite: it makes the ex-smokers among them smoke again.' },
+      { text: '<code>smok_prevent_initiation(sp, recent)</code>', correct: false, why: 'It acts on this year\'s STARTERS (never-smokers last year) and on ever-smokers on their first row. Recent quitters are neither, so it does nothing here.' },
+      { text: '<code>xps_set(sp, recent, "smok_status", 3L)</code>', correct: false, why: 'Refused: <code>xps_set(): `smok_status` is part of the smoking state machine</code>. Smoking changes only through its own helpers.' },
+    ],
+    explain: 'The deck\'s table: <code>smok_prevent_relapse()</code> acts on "this year\'s relapsers" and makes them "stay ex-smokers". When your function runs, the smoking model has already made this year\'s transitions, so a relapser SMOKES this year and this year\'s years since quitting are 0 for every relapser; that is why the body reads LAST year\'s with <code>prev_state()</code>. Like every smoking helper it changes this year only, so the programme calls it every year.',
+  },
+  {
+    id: 'd3-bug-ban', deck: 3, topic: 'Changing risk factors', level: 3,
+    source: '03_scenarios_and_helpers.qmd: "Four more smoking transitions"; scenarios.md 8.14; scenario_helpers.md 4.3',
+    title: 'A generational ban on tobacco sales',
+    type: 'bug',
+    prompt: 'From 2027, nobody born in 2009 or later may start smoking. Two lines are wrong. Click them.',
+    code: 'if (yr == 27L) {\n  born <- yr - sp$pop$age[rows]\n  cohort <- rows[born >= 2009L]\n  if (length(cohort)) smok_prevent_initiation(sp, cohort)\n}',
+    bad: [1, 2],
+    why: {
+      1: 'The ban acts in 2027 only. Each smoking helper changes THIS year only, so a lasting ban calls it every year: <code>if (yr &gt;= 27L)</code>. (In 2027 nobody of the cohort is even in the model yet: the people born in 2009 have their first row at age 20, in 2029.)',
+      2: '<code>yr</code> is the SHORT year (27 for 2027), so <code>yr - age</code> is a negative number, never 2009 or later: the ban reaches nobody, without an error. The birth year is <code>2000L + yr - sp$pop$age[rows]</code>.',
+      3: 'One birth year per row of <code>rows</code>, so the cohort is selected from <code>rows</code>: right.',
+      4: 'Right: <code>smok_prevent_initiation()</code> makes this year\'s starters among them never-smokers, and also those who have smoked by their first row (age 20): whether someone smoked before 20 is that row\'s initial draw.',
+      5: 'Closes the <code>if</code>: right.',
+    },
+    explain: 'The guide\'s example 8.14 writes the ban as <code>if (yr &gt;= 27L) { born &lt;- 2000L + yr - sp$pop$age[rows]; cohort &lt;- rows[born &gt;= 2009L]; if (length(cohort)) smok_prevent_initiation(sp, cohort) }</code>, called every year because the smoking model could start them again. Both mistakes are silent: the function runs and changes nothing. The cohorts reach the modelled ages, 30 and over, from 2039, so look at the results over a long horizon.',
   },
   {
     id: 'd3-deprivation-move', deck: 3, topic: 'Changing risk factors', level: 3,
@@ -2513,7 +2569,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
       prompt: 'These lines run inside your scenario function (not in <code>sc0</code>), in a year after the init year. After the call, the model checks what the function did. Which lines does it stop?',
       options: [
         { text: '<code>sp$pop[rows, chd_prvl := 1L]</code>', correct: true, why: 'Stopped: <code>G2 -- protected column(s) written: chd_prvl</code>. Only the model writes a disease\'s <code>_prvl</code> / <code>_dgns</code>. Act on a disease through <code>scale_prb()</code> / <code>scale_rr()</code> or its risk factors. (G2 compares values: writing <code>0L</code> where a row already holds 0 changes nothing and is not stopped, but that is no permission: any other value is stopped.)' },
-        { text: '<code>sp$pop[rows, smok_status_curr_xps := 3L]</code>', correct: true, why: 'Stopped: <code>G7 -- smoking state edited directly: smok_status_curr_xps -- use smok_quit()</code>. The smoking state changes only through <code>smok_quit()</code> and <code>smok_cig_set()</code>.' },
+        { text: '<code>sp$pop[rows, smok_status_curr_xps := 3L]</code>', correct: true, why: 'Stopped: <code>G7 -- smoking state edited directly: smok_status_curr_xps -- use the smoking helpers</code>. The smoking state changes only through them (<code>smok_quit()</code>, <code>smok_relapse()</code>, <code>smok_initiate()</code>, <code>smok_prevent_relapse()</code>, <code>smok_prevent_initiation()</code>) and <code>smok_cig_set()</code>.' },
         { text: '<code>sp$pop[year >= 13L, sbp_curr_xps := sbp_curr_xps - 5]</code>', correct: true, why: 'Stopped: <code>G4 -- history (years before ...) written in: sbp_curr_xps</code>. Inside <code>sp$pop[...]</code>, <code>year</code> is the column: this writes every resident year. Use <code>rows</code>.' },
         { text: '<code>sp$pop[rows, bmi := 25]</code>', correct: true, why: 'Stopped: <code>G1 -- column name(s) the model reserves were created: bmi (...)</code>. The exposure\'s column is <code>bmi_curr_xps</code>; <code>bmi</code> would be a new column that nothing reads. Use <code>xps_set(sp, rows, "bmi", ...)</code>.' },
         { text: '<code>sp$pop[rows, dimd := "5"]</code>', correct: true, why: 'Stopped: <code>G8 -- qimd does not collapse dimd (use set_deprivation())</code>. <code>qimd</code> must always agree with <code>dimd</code>; <code>set_deprivation(sp, rows, "5")</code> moves both.' },
@@ -2663,7 +2719,7 @@ globalThis.EXERCISES = globalThis.EXERCISES || [];
         { text: '<code>xps_set(sp, treated, "sbp", sp$pop$sbp_curr_xps[older] - 5)</code> where <code>older</code> is another selection of rows that happens to have the same length as <code>treated</code>', correct: true, why: 'Silent: the values are read for other people than those written, so they land on the wrong people; the lengths match, so there is no error. Read <code>[treated]</code>, the rows you write.' },
         { text: '<code>scale_prb(sp, "chd", rows, 0.9)</code>', correct: false, why: 'This stops with a message: <code>rows</code> is taken as <code>kind</code>, and the message gives the order of the arguments.' },
         { text: '<code>xps_set(sp, rows, "bmi", sp$pop$bmi_curr_xps * 0.9)</code>', correct: false, why: 'This stops with <code>xps_set(): `value` must have length 1 or length(rows).</code> There is no <code>[rows]</code>.' },
-        { text: '<code>sp$pop[rows, smok_status_curr_xps := 3L]</code>', correct: false, why: 'This stops with guard G7: <code>G7 -- smoking state edited directly: smok_status_curr_xps -- use smok_quit()</code>.' },
+        { text: '<code>sp$pop[rows, smok_status_curr_xps := 3L]</code>', correct: false, why: 'This stops with guard G7: <code>G7 -- smoking state edited directly: smok_status_curr_xps -- use the smoking helpers</code>.' },
       ],
       explain: 'Of these options, three are silent: values read from other rows of the same length, comparing a factor with a number, and base R random numbers. The other three are caught by a helper or a guard with a clear message. (The guide lists more silent mistakes, for example using the same <code>stream</code> for two decisions, or expecting a change made in one year to last.)',
     },
